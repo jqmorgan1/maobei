@@ -474,6 +474,25 @@
       display: none;
     }
     .toast.show { display: block; }
+
+    /* 真机手机访问（如微信打开 GitHub Pages 链接）自动去掉假手机边框，100% 全屏原生手感 */
+    @media (max-width: 520px) {
+      body {
+        padding: 0;
+        background: var(--bg);
+        display: block;
+      }
+      .phone {
+        width: 100vw;
+        height: 100dvh;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .status-bar { display: none; }
+      .top-nav { padding-top: env(safe-area-inset-top); }
+      .bar-wrap { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+    }
   </style>
 </head>
 <body>

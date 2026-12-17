@@ -26,10 +26,12 @@
 只需 Python 3.10+，无需 `pip install` 任何包：
 
 ```powershell
-python server.py
+python server.py        # 启动本地公信与数据飞轮服务 (http://127.0.0.1:8766/preview.html)
+python test_server.py   # 运行 8 项防造假、三方共治与权重训练集自动化测试
 ```
 
-浏览器打开 `http://127.0.0.1:8766/preview.html` 即可体验完整交互；或直接用「微信开发者工具」导入本目录真机预览。
+- **手机直接体验**：开启 GitHub Pages 后，手机浏览器/微信访问 `https://jqmorgan1.github.io/maobei/` 自动全屏原生适配；
+- **微信小程序真机预览**：直接用「微信开发者工具」导入本目录即可编译预览。
 
 ---
 
