@@ -1,9 +1,9 @@
 <view class="page-wrap" style="padding-bottom: 220rpx;">
-  <!-- 极简顶栏 -->
+  <!-- 极简顶栏：左毛贝，右唯一城市安全入口（不与「我的」重复） -->
   <view class="top-nav">
     <view class="brand">毛贝</view>
-    <view class="pet-chip" bindtap="openSheet" data-type="care">
-      <text>🐶 {{petProfile.name}}</text>
+    <view class="pet-chip" bindtap="openSheet" data-type="trustCard">
+      <text>🛡️ 上海安全</text>
       <view class="remind-dot"></view>
     </view>
   </view>
@@ -44,13 +44,8 @@
     </view>
   </view>
 
-  <!-- 2. 高信任活动局 -->
+  <!-- 2. 高信任活动局（去掉重复顶部条，直接看活动） -->
   <block wx:elif="{{feedMode === 'events'}}">
-    <view class="trust-bar" bindtap="openSheet" data-type="trustCard">
-      <text class="trust-txt">🛡️ 免疫已验真 · 信誉 96 分</text>
-      <text class="trust-link">护照 ›</text>
-    </view>
-
     <view class="card ev-card" wx:for="{{events}}" wx:key="id" data-type="eventDetail" data-idx="{{index}}" bindtap="openSheet">
       <view class="ev-cover" style="background: {{item.bg}};">
         <view class="row-between">

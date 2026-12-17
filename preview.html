@@ -754,12 +754,28 @@
     let datasetTotal = 0;
     let activeUserId = 'u_me';
     let govState = {
-      me: { id: 'u_me', name: '豆包麻麻', role: 'owner', reputation: 128 },
-      users: [],
-      alerts: [],
-      tests: [],
+      me: { id: 'u_me', name: '豆包麻麻', role: 'owner', reputation: 129 },
+      users: [
+        { id: 'u_me', name: '豆包麻麻', role: 'owner', reputation: 129 },
+        { id: 'u_mod', name: '前滩仲裁官·林溪', role: 'owner', reputation: 215 },
+        { id: 'u_venue', name: '徐汇滨江宠友驿站', role: 'venue', reputation: 112 },
+        { id: 'u_factory', name: '毛贝母婴级实验室', role: 'factory', reputation: 136 }
+      ],
+      alerts: [
+        { id: 1, author_name: '林溪', alert_type: 'poison', place: '世纪公园东草坪灌木丛', summary: '发现疑似散落火腿肠碎块，遛狗请避开东侧灌木带', status: 'pending', net_votes: 2 },
+        { id: 2, author_name: '徐汇滨江驿站', alert_type: 'park', place: '徐汇滨江宠物友好草坪', summary: '今日草坪已修剪且无积水，饮水台正常开放', status: 'verified', net_votes: 4 },
+        { id: 3, author_name: '林溪', alert_type: 'disease', place: '前滩休闲公园南区', summary: '近期草丛发现 2 例蜱虫叮咬反馈，遛完务必检查耳后与爪缝', status: 'verified', net_votes: 3 }
+      ],
+      tests: [
+        { id: 1, author_name: '林溪', product_title: '食品硅胶冻干舔食套装', pet_desc: '2岁金毛 · 27kg', durability_min: 22, note: '实测冰冻酸奶舔食 22 分钟无咬痕、无硅胶异味', status: 'verified', net_votes: 5 },
+        { id: 2, author_name: '苏苏', product_title: '可机洗狗狗嗅闻布书', pet_desc: '1.5岁柯基 · 12kg', durability_min: 18, note: '连续翻找 18 分钟车缝线完好，机洗两次未变形', status: 'verified', net_votes: 4 }
+      ],
+      posts: [],
       verified_product_counts: {},
-      ledger: []
+      ledger: [
+        { user_name: '豆包麻麻', delta: 10, reason: '前滩草坪实况核验属实 · 社区奖励' },
+        { user_name: '前滩仲裁官·林溪', delta: 15, reason: '信誉满 200 晋升社区仲裁官（2 倍票权）' }
+      ]
     };
 
     async function fetchGovState() {
@@ -1298,6 +1314,14 @@
       } finally { isBusy = false; render(); }
     }
 
+    function saveLocalApiKey() {
+      const el = document.getElementById('localKeyInp');
+      if (!el) return;
+      state.apiKey = (el.value || '').trim();
+      localStorage.setItem('maobei_zhipu_key', state.apiKey);
+      showToast(state.apiKey ? '密钥已保存在本地浏览器' : '已清空本地密钥');
+    }
+
     function addRule() {
       const el = document.getElementById('ruleInp');
       const v = (el.value || '').trim();
@@ -1637,6 +1661,13 @@
               <span style="color:var(--blush); cursor:pointer; font-weight:700;" onclick="state.memoryRules.splice(${i},1);renderSheet();render()">删</span>
             </div>
           `).join('')}
+          <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+            <div style="font-size:12.5px; font-weight:700; color:var(--muted); margin-bottom:6px;">🔑 智谱免费密钥（仅存本地浏览器）</div>
+            <div style="display:flex; gap:6px;">
+              <input id="localKeyInp" type="password" class="txt-inp" value="${state.apiKey}" placeholder="粘贴 open.bigmodel.cn 免费 Key" />
+              <button class="chip" style="font-weight:700; color:var(--orange-deep); border-color:#E8B594;" onclick="saveLocalApiKey()">保存</button>
+            </div>
+          </div>
         `;
       } else if (activeSheet === 'govSheet') {
         b.innerHTML = `
