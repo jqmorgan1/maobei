@@ -547,6 +547,7 @@
     let selectedDay = 0;
     let activeSheet = null;
     let sheetPayload = null;
+    let oppDetailTab = 'co'; // 'co' | 'test'
     let mediaUrl = '';
     let mediaType = 'image';
     let mediaDataUrl = '';
@@ -1412,97 +1413,78 @@
         const item = state.radar.items[sheetPayload];
         const pct = Math.min(100, Math.round((item.backed / item.target) * 100));
         const serial = String(item.backed + (item.isBacked ? 0 : 1)).padStart(4, '0');
+        const tests = (govState.tests || []).filter(t => item.title.includes(t.product_title.slice(0, 4)) || t.product_title.includes(item.title.slice(0, 4)));
         b.innerHTML = `
           <div class="handle"></div>
+
+          <!-- 1. 顶部一眼看清：标题 + 半价对比 + 1句痛点改良 -->
           <div style="margin-bottom:10px;">
-            <span class="pill pill-sage">${item.stage}</span>
-            <span class="pill pill-orange" style="margin-left:4px;">内测半价</span>
-            <div style="font-size:18px; font-weight:800; margin-top:6px;">${item.title}</div>
+            <div style="font-size:17px; font-weight:800; line-height:1.35;">${item.title}</div>
+            <div style="display:flex; align-items:baseline; gap:8px; margin-top:6px;">
+              <span style="font-family:Georgia,serif; font-size:26px; font-weight:800; color:var(--orange);">${item.crowdPrice}</span>
+              <span style="font-size:12.5px; color:var(--muted); text-decoration:line-through;">美亚 ${item.amazonPrice}</span>
+              <span style="margin-left:auto; font-size:12px; font-weight:700; color:var(--sage);">创始 #${serial} · ${pct}%</span>
+            </div>
+            <div style="height:6px; border-radius:999px; background:#F1E7D9; overflow:hidden; margin:6px 0 8px;">
+              <div style="height:100%; width:${pct}%; background:linear-gradient(90deg,#F18B50,#E87A3E); border-radius:999px;"></div>
+            </div>
+            <div style="font-size:12.5px; color:#5C4334; line-height:1.5;">${item.advice}</div>
           </div>
 
-          <!-- 4 阶段出海诞生链路 -->
-          <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin-bottom:12px; text-align:center; font-size:11px;">
-            <div style="padding:6px 2px; border-radius:9px; background:var(--sage-bg); color:var(--sage); font-weight:700;">① 趋势提案</div>
-            <div style="padding:6px 2px; border-radius:9px; background:var(--orange); color:#FFF; font-weight:700;">② 宠友共创</div>
-            <div style="padding:6px 2px; border-radius:9px; background:#F4ECE0; color:var(--muted);">③ 定型排产</div>
-            <div style="padding:6px 2px; border-radius:9px; background:#F4ECE0; color:var(--muted);">④ 登陆美亚</div>
+          <!-- 2. 极简 2 选 1 切换（告别 10 层长页堆叠） -->
+          <div style="display:grid; grid-template-columns:1fr 1fr; background:#F4ECE0; padding:3px; border-radius:12px; margin-bottom:12px; text-align:center; font-size:13px; font-weight:700;">
+            <div onclick="oppDetailTab='co';renderSheet()" style="padding:7px 0; border-radius:9px; cursor:pointer; background:${oppDetailTab === 'co' ? '#FFF' : 'transparent'}; color:${oppDetailTab === 'co' ? 'var(--text)' : 'var(--muted)'};">参与共创</div>
+            <div onclick="oppDetailTab='test';renderSheet()" style="padding:7px 0; border-radius:9px; cursor:pointer; background:${oppDetailTab === 'test' ? '#FFF' : 'transparent'}; color:${oppDetailTab === 'test' ? 'var(--text)' : 'var(--muted)'};">宠友实测</div>
           </div>
 
-          <div style="display:flex; align-items:baseline; gap:10px; margin-bottom:8px;">
-            <span style="font-family:Georgia,serif; font-size:28px; font-weight:800; color:var(--orange);">${item.crowdPrice}</span>
-            <span style="font-size:13px; color:var(--muted); text-decoration:line-through;">美亚发售价 ${item.amazonPrice}</span>
-            <span style="margin-left:auto; font-size:12px; font-weight:700; color:var(--sage);">创始编号 #${serial}</span>
-          </div>
-
-          <div style="height:7px; border-radius:999px; background:#F1E7D9; overflow:hidden; margin-bottom:12px;">
-            <div style="height:100%; width:${pct}%; background:linear-gradient(90deg,#F18B50,#E87A3E); border-radius:999px;"></div>
-          </div>
-
-          <!-- 配色投票（收进详情，列表更极简） -->
-          <div class="rank-card">
-            <strong style="font-size:13px;">🎨 投票定开模配色</strong>
-            <div style="display:flex; gap:6px; margin-top:8px;">
+          ${oppDetailTab === 'co' ? `
+            <!-- 选配色 -->
+            <div style="display:flex; gap:8px; margin-bottom:12px;">
               ${(item.colors || []).map((c, ci) => `
-                <div onclick="voteColor(event, ${sheetPayload}, ${ci})" style="flex:1; display:flex; align-items:center; justify-content:space-between; padding:7px 10px; border-radius:10px; font-size:12.5px; cursor:pointer; background:${item.votedColor === ci ? '#FFF6EC' : 'var(--bg)'}; border:1px solid ${item.votedColor === ci ? 'var(--orange)' : 'var(--border)'};">
-                  <span style="display:flex; align-items:center; gap:5px; font-weight:600;">
-                    <span style="width:11px; height:11px; border-radius:50%; background:${c.hex}; display:inline-block;"></span>${c.name}
+                <div onclick="voteColor(event, ${sheetPayload}, ${ci})" style="flex:1; display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border-radius:14px; font-size:13px; cursor:pointer; background:${item.votedColor === ci ? '#FFF6EC' : '#FFF'}; border:1.5px solid ${item.votedColor === ci ? 'var(--orange)' : 'var(--border)'};">
+                  <span style="display:flex; align-items:center; gap:6px; font-weight:700;">
+                    <span style="width:12px; height:12px; border-radius:50%; background:${c.hex}; display:inline-block;"></span>${c.name}
                   </span>
-                  <span style="font-weight:700; color:${item.votedColor === ci ? 'var(--orange)' : 'var(--muted)'};">${c.pct}%</span>
+                  <span style="font-weight:800; color:${item.votedColor === ci ? 'var(--orange)' : 'var(--muted)'};">${c.pct}%</span>
                 </div>
               `).join('')}
             </div>
-          </div>
 
-          <!-- 7天物理耐咬存活回访（最稀缺数据） -->
-          <div class="rank-card">
-            <strong style="font-size:13px;">⏱️ 7 天耐咬回访（1秒贡献实测）</strong>
-            <div style="display:flex; gap:6px; margin-top:8px;">
-              <button class="chip ${item.day7 === 'intact' ? 'on' : ''}" style="flex:1;" onclick="submitSurvival(${sheetPayload}, 'intact')">完好爱玩</button>
+            <!-- 提建议（采纳即免单） -->
+            <div class="rank-card" style="margin-bottom:12px;">
+              <div style="font-size:12.5px; color:var(--sage); line-height:1.65; margin-bottom:10px;">
+                ${(item.adoptedTips || []).map(t => `<div>✓ ${t}</div>`).join('')}
+              </div>
+              <div style="display:flex; gap:6px;">
+                <input id="card-note-${sheetPayload}" class="txt-inp" value="${item.note || ''}" placeholder="提一句改进建议（采纳免单）..." style="background:var(--bg);" />
+                <button class="chip" style="white-space:nowrap; font-weight:700; color:var(--orange-deep); border-color:#E8B594;" onclick="saveCardNote(event, ${sheetPayload})">提交</button>
+              </div>
+            </div>
+          ` : `
+            <!-- 7 天耐咬 1 秒回访 -->
+            <div style="display:flex; gap:6px; margin-bottom:12px;">
+              <button class="chip ${item.day7 === 'intact' ? 'on' : ''}" style="flex:1;" onclick="submitSurvival(${sheetPayload}, 'intact')">7天完好</button>
               <button class="chip ${item.day7 === 'worn' ? 'on' : ''}" style="flex:1;" onclick="submitSurvival(${sheetPayload}, 'worn')">轻微磨损</button>
               <button class="chip" style="flex:1; ${item.day7 === 'broken' ? 'background:var(--blush);color:#FFF;border-color:var(--blush);' : ''}" onclick="submitSurvival(${sheetPayload}, 'broken')">已咬坏</button>
             </div>
-          </div>
 
-          <div class="rank-card">
-            <strong>✨ 已采纳 ${item.adoptedCount} 条建议（采纳即免单）</strong>
-            <div style="font-size:12.5px; color:var(--sage); margin:5px 0 8px; line-height:1.6;">
-              ${(item.adoptedTips || []).map(t => `<div>· ${t}</div>`).join('')}
-            </div>
-            <div style="display:flex; gap:6px;">
-              <input id="card-note-${sheetPayload}" class="txt-inp" value="${item.note || ''}" placeholder="提一条改进建议..." style="background:var(--bg);" />
-              <button class="chip" style="white-space:nowrap; font-weight:700; color:var(--orange-deep); border-color:#E8B594;" onclick="saveCardNote(event, ${sheetPayload})">提交</button>
-            </div>
-          </div>
-
-          <div class="rank-card">
-            <strong>🔬 真实宠友耐咬/安全实测（花钱买不到）</strong>
-            ${(govState.tests || []).filter(t => t.product_title === item.title).map(t => `
-              <div style="padding:8px 0; border-top:1px solid var(--border); margin-top:6px; font-size:12.5px;">
-                <div style="display:flex; justify-content:space-between;">
-                  <strong>${t.author_name} · ${t.pet_desc}</strong>
-                  <span style="color:${t.status === 'verified' ? 'var(--sage)' : 'var(--orange-deep)'}; font-weight:700;">${t.status === 'verified' ? '✓ 已核验' : `待核验(${t.net_votes}/3)`}</span>
-                </div>
-                <div style="color:#5C4334; margin-top:3px;">实玩 ${t.durability_min} 分钟：${t.note}</div>
-                ${t.status === 'pending' ? `
-                  <div style="display:flex; gap:6px; margin-top:5px;">
-                    <button class="chip" style="padding:3px 9px; font-size:11.5px; color:var(--sage);" onclick="submitVote('product_test', ${t.id}, 1)">✓ 实测属实</button>
-                    <button class="chip" style="padding:3px 9px; font-size:11.5px; color:var(--blush);" onclick="submitVote('product_test', ${t.id}, -1)">✕ 疑似刷评</button>
+            <!-- 真实耐咬实测 -->
+            <div class="rank-card" style="margin-bottom:12px;">
+              ${(tests.length ? tests : (govState.tests || []).slice(0, 1)).map(t => `
+                <div style="padding:6px 0; font-size:12.5px;">
+                  <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
+                    <strong>${t.author_name} · ${t.pet_desc}</strong>
+                    <span style="color:var(--sage); font-weight:700;">${t.status === 'verified' ? '✓ 已核验' : '待核验'}</span>
                   </div>
-                ` : ''}
-              </div>
-            `).join('')}
-            <div style="display:flex; gap:6px; margin-top:8px;">
-              <input id="pt-min" class="txt-inp" value="20" style="max-width:60px;" placeholder="分钟" />
-              <input id="pt-note" class="txt-inp" placeholder="写下真实试玩时长与耐咬反馈..." />
-              <button class="chip" style="white-space:nowrap; font-weight:700; color:var(--orange-deep);" onclick="submitProductTest('${item.title}')">提交实测</button>
+                  <div style="color:#5C4334;">实玩 ${t.durability_min} 分钟：${t.note}</div>
+                </div>
+              `).join('')}
             </div>
-          </div>
+          `}
 
-          <div class="rank-card"><strong>🌍 品质与出海同步</strong><div style="font-size:12.5px; color:var(--muted); margin-top:4px;">${item.factoryTip}</div></div>
-          <div class="rank-card" style="background:var(--sage-bg); border-color:#D5EAE0; color:#234C3A;"><strong>🛡️ 创始内测权益</strong><div style="font-size:12.5px; margin-top:4px;">${item.risk}</div></div>
-
+          <!-- 3. 底部唯一主按钮 -->
           <button class="btn-orange" style="${item.isBacked ? 'background:var(--sage);' : ''}" onclick="toggleBackCrowd(null, ${sheetPayload})">
-            ${item.isBacked ? `✓ 已锁创始编号 #${serial}` : `加入共创 · ${item.crowdPrice}（内测半价）`}
+            ${item.isBacked ? `✓ 已锁创始 #${serial}` : `加入共创 · ${item.crowdPrice}（不成团秒退）`}
           </button>
         `;
       } else if (activeSheet === 'safetyMap') {
