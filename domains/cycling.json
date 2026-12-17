@@ -1,0 +1,30 @@
+{
+  "id": "cycling",
+  "name": "骑迹",
+  "en_name": "Qiji Open",
+  "slogan": "每一段真实路况，守护整座城的骑行者",
+  "sub_slogan": "好装备，用真实公里数说话",
+  "roles": {
+    "member": "车友",
+    "venue": "车店/补给站",
+    "brand": "骑行品牌"
+  },
+  "default_rules": [
+    ["verify_threshold", "路况核验净票门槛", 3],
+    ["fraud_penalty", "虚假战报/刷评扣分", 30],
+    ["mod_threshold", "晋升领骑仲裁官线", 200]
+  ],
+  "seed_users": [
+    ["u_me", "前滩破风手", "owner", 125],
+    ["u_mod", "滨江领骑·阿峰", "owner", 210],
+    ["u_venue", "徐汇滨江咖啡车店", "venue", 118],
+    ["u_factory", "轻量化轮组工坊", "factory", 132]
+  ],
+  "seed_proposal": [
+    "u_mod",
+    "滨江领骑·阿峰",
+    "fraud_penalty",
+    40,
+    "把虚报路段危险与刷评处罚从 -30 提高到 -40 信誉"
+  ]
+}

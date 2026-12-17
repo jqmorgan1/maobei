@@ -1,0 +1,30 @@
+{
+  "id": "fishing",
+  "name": "钓鱼脑",
+  "en_name": "FishBrain Open",
+  "slogan": "每一尾真实渔获，都经得起社区验证",
+  "sub_slogan": "好钓具，花钱买不到排名",
+  "roles": {
+    "member": "钓手",
+    "venue": "钓场/塘主",
+    "brand": "渔具品牌"
+  },
+  "default_rules": [
+    ["verify_threshold", "渔获核验净票门槛", 3],
+    ["fraud_penalty", "虚假放鱼/P图扣分", 30],
+    ["mod_threshold", "晋升版主信誉线", 200]
+  ],
+  "seed_users": [
+    ["u_me", "前滩路亚客", "owner", 120],
+    ["u_mod", "长三角版主·老陈", "owner", 218],
+    ["u_venue", "淀山湖生态钓场", "venue", 115],
+    ["u_factory", "匠心碳素竿厂", "factory", 130]
+  ],
+  "seed_proposal": [
+    "u_mod",
+    "长三角版主·老陈",
+    "fraud_penalty",
+    40,
+    "虚假放鱼公告与 P 图造假从扣 30 提高到扣 40 信誉"
+  ]
+}

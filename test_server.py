@@ -96,7 +96,19 @@ def run_tests():
         tampered = server.verify_hash_chain()
         assert tampered["valid"] is False and tampered["broken_block_id"] == 1
 
-        print("ALL 10 TESTS PASSED! (MaoBei SHA-256 tamper-proof chain, DAO rule voting, 5-layer anti-fraud, trust-weighted JSONL)")
+        # 11. Universal TrustEngine boots cleanly across ALL 3 vertical domain skins (pet / fishing / cycling)
+        import trust_core
+        for dom_id in ("pet", "fishing", "cycling"):
+            cfg = trust_core.load_domain_config(server.BASE_DIR, dom_id)
+            eng = trust_core.TrustEngine(os.path.join(tmp, f"dom_{dom_id}"), cfg)
+            c = eng.get_conn()
+            eng.init_core_tables(c)
+            c.commit()
+            c.close()
+            vc = eng.verify_hash_chain()
+            assert vc["valid"] is True and vc["blocks"] == 2, f"Domain {dom_id} chain failed"
+
+        print("ALL 11 TESTS PASSED! (Universal trust_core across pet/fishing/cycling, SHA-256 chain, DAO rules, 5-layer anti-fraud)")
 
 
 if __name__ == "__main__":

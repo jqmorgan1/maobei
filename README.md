@@ -35,19 +35,32 @@ python test_server.py   # 运行 8 项防造假、三方共治与权重训练集
 
 ---
 
+## 80% 通用公信内核 + 20% 行业皮肤（一键换赛道）
+
+本项目已将底层引擎彻底解耦为 **`trust_core.py`**（零依赖不可篡改公信内核）+ **`domains/*.json`**（行业皮肤配置）：
+
+```powershell
+# 默认启动：毛贝（宠物社区）
+python server.py
+
+# 一行环境变量切换到钓鱼脑或骑迹（共用同一套 SHA-256 链式防篡改 + DAO 规则自治内核）
+$env:MAOBEI_DOMAIN="fishing"; python server.py
+$env:MAOBEI_DOMAIN="cycling"; python server.py
+```
+
 ## 项目结构（极简干净）
 
 ```text
 maobei-miniprogram/
-├── server.py               # 零依赖后端：三方自治投票 + 防盗图存证 + 带权重 JSONL 导出
-├── preview.html            # 1:1 手机交互预览（可直接演示）
+├── trust_core.py           # 通用内核：SHA-256 不可篡改链 + 5层防造假 + DAO规则投票 + 权重JSONL
+├── domains/                # 行业皮肤：pet.json (毛贝) / fishing.json (钓鱼脑) / cycling.json (骑迹)
+├── server.py               # 零依赖轻量 HTTP 接口层
+├── test_server.py          # 11 项自动化测试（含黑客改库篡改检测 + 3大行业启动测试）
+├── preview.html / index.html # 1:1 手机交互预览（支持 GitHub Pages 真机全屏）
 ├── app.json / app.js       # 微信小程序全局配置与状态
 ├── custom-tab-bar/         # 底部悬浮胶囊 + 中间凸起「拍宠」快门
-├── pages/home/             # 极简首页（晒毛贝 / 活动局 / 共创）
-├── pages/me/               # 守护者荣誉护照与偏好
-├── utils/zhipu.js          # 免费多模态模型接入封装
-├── assets/                 # 暖宠实拍风格视觉素材
-└── LICENSE                 # MIT 开源协议（欢迎复制、魔改、共建分站）
+├── pages/home/ & pages/me/ # 极简首页与守护者荣誉护照
+└── LICENSE                 # MIT 开源协议（欢迎复制、魔改、共建任意垂直社区）
 ```
 
 > **安全提醒**：分享或上传代码前，请记得把 `app.js` 和 `preview.html` 中的个人 API Key 清空或改为环境变量。

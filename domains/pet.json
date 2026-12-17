@@ -1,0 +1,30 @@
+{
+  "id": "pet",
+  "name": "毛贝",
+  "en_name": "MaoBei",
+  "slogan": "你随手一拍，守护整座城的毛孩子",
+  "sub_slogan": "好玩具，由毛孩子定标准",
+  "roles": {
+    "member": "宠主",
+    "venue": "场馆/驿站",
+    "brand": "品牌/工厂"
+  },
+  "default_rules": [
+    ["verify_threshold", "核验生效净票门槛", 3],
+    ["fraud_penalty", "确认造假扣除信誉", 30],
+    ["mod_threshold", "晋升仲裁官信誉线", 200]
+  ],
+  "seed_users": [
+    ["u_me", "豆包麻麻", "owner", 128],
+    ["u_mod", "前滩仲裁官·林溪", "owner", 215],
+    ["u_venue", "徐汇滨江宠友驿站", "venue", 112],
+    ["u_factory", "毛贝母婴级实验室", "factory", 136]
+  ],
+  "seed_proposal": [
+    "u_mod",
+    "前滩仲裁官·林溪",
+    "fraud_penalty",
+    40,
+    "把造假重罚从 -30 提高到 -40，彻底吓退刷评党"
+  ]
+}
