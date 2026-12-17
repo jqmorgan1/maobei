@@ -1,0 +1,192 @@
+<view class="page-wrap" style="padding-bottom: 220rpx;">
+  <!-- 极简顶栏 -->
+  <view class="top-nav">
+    <view class="brand">毛贝</view>
+    <view class="pet-chip" bindtap="openSheet" data-type="care">
+      <text>🐶 {{petProfile.name}}</text>
+      <view class="remind-dot"></view>
+    </view>
+  </view>
+
+  <!-- 极简 2 行暖咖预测卡（整卡可点进详细日程） -->
+  <view class="hero-card" bindtap="openSheet" data-type="dayDetail">
+    <view class="hero-row">
+      <view>
+        <text class="hero-score">{{days[selectedDay].score}}</text>
+        <text class="hero-sub">{{days[selectedDay].sub}}</text>
+      </view>
+      <view class="day-pills" catchtap="noop">
+        <view wx:for="{{days}}" wx:key="key" class="day-pill {{index === selectedDay ? 'on' : ''}}" data-i="{{index}}" bindtap="onSelectDay">{{item.key}}</view>
+      </view>
+    </view>
+    <view class="hero-line">
+      <text>{{days[selectedDay].line}}</text>
+      <text class="chevron">›</text>
+    </view>
+  </view>
+
+  <!-- 无框极简三切 -->
+  <view class="tab-line">
+    <view class="tab-link {{feedMode === 'feed' ? 'on' : ''}}" data-m="feed" bindtap="onSwitchFeed">晒毛贝</view>
+    <view class="tab-link {{feedMode === 'events' ? 'on' : ''}}" data-m="events" bindtap="onSwitchFeed">活动局</view>
+    <view class="tab-link {{feedMode === 'rank' ? 'on' : ''}}" data-m="rank" bindtap="onSwitchFeed">共创</view>
+  </view>
+
+  <!-- 1. 晒毛贝双列瀑布流（真实杂志级萌宠摄影） -->
+  <view class="masonry" wx:if="{{feedMode === 'feed'}}">
+    <view class="pet-post" wx:for="{{posts}}" wx:key="id" data-type="postDetail" data-idx="{{index}}" bindtap="openSheet">
+      <view class="post-media">
+        <image src="{{item.photo}}" mode="aspectFill" class="post-img"></image>
+        <view class="play-dot" wx:if="{{item.isVid}}">▶</view>
+        <text class="post-name">{{item.name}}</text>
+      </view>
+      <view class="post-caption">{{item.caption}}</view>
+    </view>
+  </view>
+
+  <!-- 2. 高信任活动局 -->
+  <block wx:elif="{{feedMode === 'events'}}">
+    <view class="trust-bar" bindtap="openSheet" data-type="trustCard">
+      <text class="trust-txt">🛡️ 免疫已验真 · 信誉 96 分</text>
+      <text class="trust-link">护照 ›</text>
+    </view>
+
+    <view class="card ev-card" wx:for="{{events}}" wx:key="id" data-type="eventDetail" data-idx="{{index}}" bindtap="openSheet">
+      <view class="ev-cover" style="background: {{item.bg}};">
+        <view class="row-between">
+          <text class="pill pill-amber">🛡️ {{item.gate}}</text>
+          <text class="pill pill-green">{{item.escrow}}</text>
+        </view>
+        <view class="ev-title">{{item.title}}</view>
+      </view>
+      <view class="ev-body">
+        <view class="muted" style="margin-bottom: 14rpx;">🕒 {{item.time}} · 📍 {{item.place}} · {{item.joined}}/{{item.limit}}人</view>
+        <view class="match-box" catchtap="openIcebreaker" data-ev="{{index}}">
+          <text class="match-txt">✨ {{item.matches[0].name}} 等 {{item.matches.length}} 位合拍宠友</text>
+          <text class="chip-sm">打招呼</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 3. 高维共创 -->
+  <block wx:else>
+    <view class="card" wx:for="{{coCreations}}" wx:key="title" data-type="oppDetail" data-idx="{{index}}" bindtap="openSheet">
+      <view class="row-between" style="align-items: flex-start; margin-bottom: 10rpx;">
+        <view>
+          <text class="pill pill-green">{{item.stage}}</text>
+          <text class="pill pill-amber" style="margin-left: 8rpx;">内测半价</text>
+          <view class="opp-title">{{item.title}} ›</view>
+        </view>
+        <view style="text-align: right;">
+          <view class="crowd-price">{{item.crowdPrice}}</view>
+          <view class="amz-price">美亚 {{item.amazonPrice}}</view>
+        </view>
+      </view>
+
+      <view class="muted" style="color: #5C4334; margin-bottom: 14rpx;">{{item.advice}}</view>
+
+      <!-- 配色投票 -->
+      <view class="color-row" catchtap="noop">
+        <view wx:for="{{item.colors}}" wx:for-item="c" wx:for-index="ci" wx:key="name"
+              class="color-chip {{item.votedColor === ci ? 'on' : ''}}"
+              data-idx="{{index}}" data-ci="{{ci}}" bindtap="onVoteColor">
+          <view class="row-center">
+            <view class="c-dot" style="background: {{c.hex}};"></view>
+            <text>{{c.name}}</text>
+          </view>
+          <text class="c-pct">{{c.pct}}%</text>
+        </view>
+      </view>
+
+      <view class="prog-track">
+        <view class="prog-fill" style="width: {{item.pct}}%;"></view>
+      </view>
+      <view class="row-between muted" style="margin-bottom: 14rpx;">
+        <text>{{item.backed}}/{{item.target}} 位创始宠友</text>
+        <text style="color: #4A8B6F; font-weight: 600;">已采纳 {{item.adoptedCount}} 条建议</text>
+      </view>
+
+      <view class="fb-row" catchtap="noop">
+        <input class="fb-inp" placeholder="提一条改进建议（采纳即免单）..." value="{{item.note}}" data-idx="{{index}}" bindinput="onNoteInput" />
+        <view class="chip-sm" data-idx="{{index}}" bindtap="onSubmitNote">提交</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 统一底部抽屉 -->
+  <view class="mask" wx:if="{{activeSheet}}" bindtap="closeSheet">
+    <view class="sheet" catchtap="noop">
+      <view class="handle"></view>
+
+      <!-- 拍宠抽屉（含 很准/不太准 隐形标注） -->
+      <block wx:if="{{activeSheet === 'camera'}}">
+        <view class="sheet-title">📸 拍照片 / 拍 5 秒短视频</view>
+        <view class="cam-box" bindtap="onChooseMedia">
+          <image wx:if="{{mediaPath && mediaType === 'image'}}" src="{{mediaPath}}" mode="aspectFill" class="cam-img"></image>
+          <video wx:elif="{{mediaPath}}" src="{{mediaPath}}" autoplay loop muted class="cam-img"></video>
+          <view wx:else style="text-align: center;">
+            <view style="font-size: 56rpx;">🐾</view>
+            <view style="font-size: 26rpx; font-weight: 700; margin-top: 8rpx;">拍一张或选段视频</view>
+          </view>
+        </view>
+        <view class="btn-primary" bindtap="onRunSnap">{{isBusy ? '正在看画面...' : (mediaPath ? '看看它在想什么' : '看个示例')}}</view>
+
+        <view class="card" wx:if="{{snapResult}}" style="margin-top: 20rpx; margin-bottom: 0;">
+          <view class="row-between" style="margin-bottom: 10rpx;">
+            <text class="pill pill-amber">{{snapResult.mood}}</text>
+            <text style="font-size: 24rpx; color: #D46326; font-weight: 700;">{{snapResult.predict2h}}</text>
+          </view>
+          <view style="font-size: 28rpx; font-weight: 700; margin-bottom: 12rpx;">{{snapResult.voice}}</view>
+          <view class="sage-box">
+            <view wx:for="{{snapResult.advices}}" wx:key="*this">{{item}}</view>
+          </view>
+          <view class="row-between" style="margin-top: 16rpx; padding-top: 14rpx; border-top: 1rpx solid #EFE5D8;">
+            <text class="muted">这次看得准吗？</text>
+            <view style="display: flex; gap: 12rpx;">
+              <text class="chip-sm {{snapResult.rated === 'yes' ? 'solid' : ''}}" data-ok="1" bindtap="onRateSnap">👍 很准</text>
+              <text class="chip-sm {{snapResult.rated === 'no' ? 'blush' : ''}}" data-ok="0" bindtap="onRateSnap">😅 不太准</text>
+            </view>
+          </view>
+        </view>
+      </block>
+
+      <!-- 今日详细日程 -->
+      <block wx:elif="{{activeSheet === 'dayDetail'}}">
+        <view class="sheet-title">{{days[selectedDay].title}} · {{days[selectedDay].score}}分</view>
+        <view class="card">☀️ 早上：{{days[selectedDay].morning}}</view>
+        <view class="card">🌤️ 下午：{{days[selectedDay].afternoon}}</view>
+        <view class="card">🌙 晚上：{{days[selectedDay].evening}}</view>
+        <view class="btn-primary" bindtap="openCameraFromBar">📸 拍一张看看现在状态</view>
+      </block>
+
+      <!-- 信任护照 -->
+      <block wx:elif="{{activeSheet === 'trustCard'}}">
+        <view class="sheet-title">🛡️ {{petProfile.name}}的信任护照 · 96分</view>
+        <view class="card">存证编号 #MB-8492 · 免疫已验真 · 线下 7 次按时赴约 · 0 次爽约。</view>
+        <view class="btn-primary" bindtap="closeSheet">知道了</view>
+      </block>
+
+      <!-- 宠友破冰 -->
+      <block wx:elif="{{activeSheet === 'icebreaker'}}">
+        <view class="sheet-title">和 {{iceMatch.name}} 打个招呼</view>
+        <view class="card" style="background: #FFF6EC;">“{{iceMatch.icebreaker}}”</view>
+        <view class="btn-primary" bindtap="onSendGreeting">发出招呼</view>
+      </block>
+
+      <!-- 宠物档案 -->
+      <block wx:elif="{{activeSheet === 'care'}}">
+        <view class="sheet-title">🐶 {{petProfile.name}}的档案与提醒</view>
+        <view class="card">6 天后体外驱虫 · 14 天后换毛高峰。</view>
+        <view class="btn-primary" bindtap="closeSheet">知道了</view>
+      </block>
+
+      <!-- 晒毛贝 / 活动 / 共创详情 -->
+      <block wx:else>
+        <view class="sheet-title">{{detailTitle}}</view>
+        <view class="card">{{detailBody}}</view>
+        <view class="btn-primary" bindtap="closeSheet">知道了</view>
+      </block>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,31 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/me/me"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#FFFBF4",
+    "navigationBarTitleText": "毛贝",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#FFFBF4"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#9A8B82",
+    "selectedColor": "#F2C98A",
+    "backgroundColor": "#332723",
+    "list": [
+      {
+        "pagePath": "pages/home/home",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/me/me",
+        "text": "我的"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

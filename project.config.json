@@ -1,0 +1,20 @@
+{
+  "description": "毛贝 (MaoBei) 极简宠物AI微信小程序",
+  "packOptions": {
+    "ignore": [
+      { "value": "preview.html", "type": "file" },
+      { "value": "preview.bat", "type": "file" }
+    ]
+  },
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true
+  },
+  "compileType": "miniprogram",
+  "libVersion": "3.5.0",
+  "appid": "touristappid",
+  "projectname": "maobei-miniprogram"
+}

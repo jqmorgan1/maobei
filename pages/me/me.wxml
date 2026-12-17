@@ -1,0 +1,33 @@
+<view class="page-wrap" style="padding-bottom: 220rpx;">
+  <view class="hero-card">
+    <view class="row-between" style="margin-bottom: 14rpx;">
+      <view>
+        <view style="font-size: 22rpx; color: #F2C98A; font-weight: 700;">🎖️ 第 0128 位城市守护者</view>
+        <view class="hero-name" style="margin-top: 6rpx;">🐶 {{petProfile.name}} · {{petProfile.breed}} · {{petProfile.age}}</view>
+      </view>
+      <text style="font-size: 22rpx; padding: 6rpx 16rpx; border-radius: 999rpx; background: rgba(242,201,138,0.18); color: #F2C98A; font-weight: 700;">超越 94%</text>
+    </view>
+    <view class="hero-sub">你随手一拍，守护整座城的毛孩子 · 信誉 129 分</view>
+  </view>
+
+  <view class="card">
+    <view class="sec-title">我的偏好</view>
+    <view class="add-row">
+      <input class="inp" placeholder="如：只做毛绒和硅胶" value="{{newRule}}" bindinput="onRuleInput" />
+      <view class="add-btn" bindtap="onAddRule">记住</view>
+    </view>
+    <view class="rule-item" wx:for="{{memoryRules}}" wx:key="*this">
+      <text class="rule-txt">{{item}}</text>
+      <text class="del-txt" data-i="{{index}}" bindtap="onDelRule">删</text>
+    </view>
+  </view>
+
+  <view class="card sage-card">
+    <view class="row-between" style="margin-bottom: 10rpx;">
+      <text class="sec-title" style="margin: 0; color: #234C3A;">📦 私有数据沉淀</text>
+      <text style="font-size: 26rpx; font-weight: 800; color: #4A8B6F;">已沉淀 {{datasetCount}} 条</text>
+    </view>
+    <view class="muted" style="color: #466F5C; margin-bottom: 18rpx;">每次拍宠打分、配色投票与建议都会存成标准训练集格式。</view>
+    <view class="btn-sage" bindtap="onCopyDataset">复制 JSONL 训练集</view>
+  </view>
+</view>

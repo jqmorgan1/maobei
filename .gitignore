@@ -1,0 +1,11 @@
+# Local databases & personal runtime data
+data/
+*.db
+*.sqlite
+*.jsonl
+.env
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+project.private.config.json

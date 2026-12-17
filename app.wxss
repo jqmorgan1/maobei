@@ -1,0 +1,62 @@
+/* 毛贝 (MaoBei) 宠物主最爱的暖系全局样式：奶油燕麦 + 柴犬暖杏橘 + 母婴鼠尾草绿 + 深可可棕 */
+page {
+  background-color: #FFFBF4;
+  color: #3B2E2A;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  font-size: 28rpx;
+  line-height: 1.55;
+  box-sizing: border-box;
+}
+
+.page-wrap {
+  padding: 24rpx 28rpx 60rpx;
+}
+
+.card {
+  background: #FFFFFF;
+  border: 1rpx solid #F0E6D8;
+  border-radius: 28rpx;
+  padding: 28rpx;
+  margin-bottom: 24rpx;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+}
+
+.pill-dark { background: #E87A3E; color: #FFFFFF; }
+.pill-amber { background: #FFF1E6; color: #D9682C; }
+.pill-green { background: #EDF6F1; color: #3B7A5E; }
+.pill-indigo { background: #FFF1E6; color: #D9682C; }
+.pill-rose { background: #FDEEEB; color: #C95B48; }
+
+.btn-primary {
+  background: #E87A3E;
+  color: #FFFFFF;
+  border-radius: 20rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  padding: 22rpx 32rpx;
+  text-align: center;
+}
+
+.btn-outline {
+  background: #FFFFFF;
+  color: #3B2E2A;
+  border: 1rpx solid #EADFD0;
+  border-radius: 20rpx;
+  font-size: 26rpx;
+  font-weight: 500;
+  padding: 18rpx 28rpx;
+  text-align: center;
+}
+
+.muted {
+  color: #8C7B72;
+  font-size: 24rpx;
+}

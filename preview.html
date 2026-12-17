@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>毛贝</title>
+  <style>
+    :root {
+      --bg: #FFFBF4;
+      --card: #FFFFFF;
+      --border: #EFE5D8;
+      --text: #2F2420;
+      --muted: #8E7D73;
+      --orange: #E87A3E;
+      --orange-deep: #D46326;
+      --gold: #F2C98A;
+      --sage: #4A8B6F;
+      --sage-bg: #EDF6F1;
+      --blush: #C95B48;
+      --blush-bg: #FDEEEB;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+      background: #F3ECE1;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      color: var(--text);
+    }
+
+    .phone {
+      width: 390px;
+      height: 824px;
+      background: var(--bg);
+      border-radius: 48px;
+      border: 9px solid #2F2420;
+      box-shadow: 0 32px 72px rgba(47, 36, 32, 0.2);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .status-bar {
+      height: 36px;
+      padding: 12px 24px 0;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .top-nav {
+      height: 48px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      font-family: Georgia, "Songti SC", serif;
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+
+    .pet-chip {
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #FFF;
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s;
+    }
+
+    .pet-chip:active { transform: scale(0.96); }
+
+    .remind-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--orange);
+    }
+
+    .screen {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 18px 116px;
+    }
+
+    .screen::-webkit-scrollbar { width: 0; }
+
+    /* 极简 2 行预测卡：整卡可点进「今日详细方案」 */
+    .hero-card {
+      background: linear-gradient(145deg, #3A2C27 0%, #4E3B34 100%);
+      color: #FFF9F0;
+      border-radius: 22px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      border: 1px solid rgba(242, 201, 138, 0.25);
+      box-shadow: 0 12px 26px rgba(51, 39, 35, 0.14);
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+
+    .hero-card:hover { transform: translateY(-1px); }
+
+    .hero-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .hero-score {
+      font-family: Georgia, serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1;
+    }
+
+    .hero-sub {
+      font-size: 13.5px;
+      color: rgba(255, 249, 240, 0.86);
+      margin-left: 8px;
+    }
+
+    .day-pills {
+      display: flex;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 3px;
+      border-radius: 999px;
+    }
+
+    .day-pill {
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 999px;
+      color: rgba(255, 249, 240, 0.72);
+      cursor: pointer;
+    }
+
+    .day-pill.on {
+      background: var(--orange);
+      color: #FFF;
+    }
+
+    .hero-one-line {
+      font-size: 14.5px;
+      color: #FFFDF9;
+      line-height: 1.5;
+      font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-chevron {
+      color: rgba(242, 201, 138, 0.8);
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    /* 无框下划线切换 */
+    .tab-line {
+      display: flex;
+      gap: 24px;
+      margin-bottom: 14px;
+      padding: 0 2px;
+    }
+
+    .tab-link {
+      font-size: 16.5px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      padding-bottom: 7px;
+      position: relative;
+    }
+
+    .tab-link.on {
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    .tab-link.on::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--orange);
+    }
+
+    /* 视觉为主的双列瀑布流：每张卡点开独立详情页 */
+    .masonry {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .pet-post {
+      background: #FFF;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .pet-post:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(47, 36, 32, 0.08);
+    }
+
+    .post-media {
+      height: 196px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #F4ECE0;
+      overflow: hidden;
+    }
+
+    .post-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .post-scrim {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 64px;
+      background: linear-gradient(180deg, rgba(47, 36, 32, 0), rgba(47, 36, 32, 0.72));
+      pointer-events: none;
+    }
+
+    .play-dot {
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(51, 39, 35, 0.55);
+      color: #FFF;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .post-name {
+      position: absolute;
+      left: 11px;
+      bottom: 9px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #FFF;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .post-caption {
+      padding: 11px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rank-card {
+      background: #FFF;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 12px;
+      transition: border-color 0.15s;
+    }
+
+    .rank-card.clickable { cursor: pointer; }
+    .rank-card.clickable:hover { border-color: #E8B594; }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .pill-orange { background: #FFF1E6; color: var(--orange-deep); }
+    .pill-sage { background: var(--sage-bg); color: var(--sage); }
+
+    /* 下方悬浮胶囊 + 中间超大凸起「拍宠」快门（全局大字清晰版） */
+    .bar-wrap {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      padding: 0 20px 18px;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .bar {
+      pointer-events: auto;
+      background: rgba(51, 39, 35, 0.9);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-top-color: rgba(242, 201, 138, 0.48);
+      border-radius: 999px;
+      height: 66px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 16px 34px rgba(47, 36, 32, 0.34);
+    }
+
+    .bar-item {
+      flex: 1;
+      text-align: center;
+      color: rgba(255, 249, 240, 0.74);
+      padding: 6px 0;
+      border-radius: 999px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .bar-item.on {
+      color: var(--gold);
+      font-weight: 800;
+      background: rgba(242, 201, 138, 0.18);
+    }
+
+    .bar-ic { font-size: 20px; line-height: 1.1; }
+    .bar-tx { font-size: 13px; margin-top: 2px; font-weight: 700; }
+
+    .cam-slot { width: 96px; display: flex; justify-content: center; }
+
+    .cam-btn {
+      width: 78px;
+      height: 78px;
+      margin-top: -30px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #FF9B4E 0%, #E2641E 100%);
+      border: 3px solid rgba(255, 244, 228, 0.88);
+      box-shadow: 0 12px 24px rgba(232, 122, 62, 0.54), 0 4px 10px rgba(47, 36, 32, 0.3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #FFF;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+
+    .cam-btn:hover { transform: scale(1.06); }
+    .cam-ic { font-size: 26px; line-height: 1; }
+    .cam-tx { font-size: 13px; font-weight: 800; margin-top: 2px; }
+
+    /* 底部抽屉 */
+    .mask {
+      position: absolute;
+      inset: 0;
+      background: rgba(47, 36, 32, 0.45);
+      z-index: 80;
+      display: none;
+      align-items: flex-end;
+    }
+
+    .mask.open { display: flex; }
+
+    .sheet {
+      width: 100%;
+      max-height: 84%;
+      overflow-y: auto;
+      background: var(--bg);
+      border-radius: 26px 26px 0 0;
+      padding: 16px 18px 26px;
+    }
+
+    .handle {
+      width: 36px; height: 4px;
+      border-radius: 999px;
+      background: #DFD3C3;
+      margin: 0 auto 12px;
+    }
+
+    .btn-orange {
+      width: 100%;
+      background: var(--orange);
+      color: #FFF;
+      border: none;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .chip {
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      background: #FFF;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .chip.on { background: var(--orange); color: #FFF; border-color: var(--orange); }
+
+    .txt-inp {
+      flex: 1;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 13.5px;
+      background: #FFF;
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    .grid-3-mini {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin: 10px 0;
+    }
+
+    .mini-stat {
+      background: #FFF;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .toast {
+      position: absolute;
+      top: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(51, 39, 35, 0.92);
+      color: #FFF;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      white-space: nowrap;
+      z-index: 95;
+      display: none;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="status-bar">
+      <span>01:22</span>
+      <span>5G · 100%</span>
+    </div>
+
+    <div class="top-nav">
+      <div class="brand" onclick="switchNav('home');switchFeed('feed')">毛贝</div>
+      <div class="pet-chip" onclick="openSheet('safetyMap')">
+        <span>🛡️ 上海安全</span>
+        <span class="remind-dot" title="城市宠物安全实况"></span>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    <div class="screen" id="screen"></div>
+
+    <!-- 下方悬浮胶囊 + 中间超大凸起「拍宠」快门 -->
+    <div class="bar-wrap">
+      <div class="bar">
+        <div class="bar-item on" id="nav-home" onclick="switchNav('home')">
+          <div class="bar-ic">🐾</div>
+          <div class="bar-tx">首页</div>
+        </div>
+        <div class="cam-slot">
+          <div class="cam-btn" onclick="openSheet('camera')">
+            <div class="cam-ic">📸</div>
+            <div class="cam-tx">拍宠</div>
+          </div>
+        </div>
+        <div class="bar-item" id="nav-me" onclick="switchNav('me')">
+          <div class="bar-ic">👤</div>
+          <div class="bar-tx">我的</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mask" id="sheetMask" onclick="if(event.target===this) closeSheet()">
+      <div class="sheet" id="sheetBody"></div>
+    </div>
+  </div>
+
+  <input type="file" id="mediaPicker" accept="image/*,video/*" style="display:none" onchange="onMediaPicked(event)" />
+  <input type="file" id="evidencePicker" accept="image/*,video/*" style="display:none" onchange="pickEvidence(event)" />
+
+  <script>
+    let navTab = 'home';
+    let feedMode = 'feed';
+    let selectedDay = 0;
+    let activeSheet = null;
+    let sheetPayload = null;
+    let mediaUrl = '';
+    let mediaType = 'image';
+    let mediaDataUrl = '';
+    let snapResult = null;
+    let isBusy = false;
+    let customDirection = '';
+
+    let petProfile = { name: '豆包', breed: '金毛', age: '2岁', weight: '26kg' };
+
+    const DAYS = [
+      {
+        key: '今', title: '今天 · 周四', score: 92, sub: '18°C · 宜出门',
+        line: '18:00 草坪嗅闻 25 分钟，防今晚拆家',
+        morning: '早间微凉，快走 15 分钟排泄即可，地面温度舒适。',
+        afternoon: '午后独处精力易积压，出门前放一颗冻干舔食球。',
+        evening: '18:00 草坪自由嗅闻 25 分钟，回家睡得最沉。',
+        matchToy: '可机洗藏食嗅闻布书 · $24.99'
+      },
+      {
+        key: '明', title: '明天 · 周五', score: 68, sub: '11°C · 降温小雨',
+        line: '出门前塞一颗冻干球，在家安抚 20 分钟',
+        morning: '小雨湿滑，避开草丛缩短遛弯至 10 分钟，回家立刻擦爪。',
+        afternoon: '气压偏低易焦虑舔爪，用冰镇酸奶硅胶球转移注意力。',
+        evening: '室内玩 15 分钟藏零食寻宝，替代户外跑步。',
+        matchToy: '食品硅胶冻干舔食套装 · $28.99'
+      },
+      {
+        key: '后', title: '后天 · 周六', score: 95, sub: '20°C · 晴朗极佳',
+        line: '本周最佳日，带球去公园撒欢拍照',
+        morning: '阳光柔和，极适合带去宠物友好公园交朋友。',
+        afternoon: '草坪抛接耐咬互动球 20 分钟，顺手拍 5 秒奔跑视频。',
+        evening: '运动量大，回家多补温水并顺毛 5 分钟。',
+        matchToy: '静音耐咬互动安抚球 · $29.99'
+      }
+    ];
+
+    const TRUST_PROFILE = {
+      score: 96,
+      badgeId: '#MB-8492',
+      vaccineVerified: true,
+      attended: 7,
+      noShow: 0,
+      peerTags: ['按时赴约 ×7', '牵绳守规 ×7', '毛孩温顺 ×6']
+    };
+
+    const EVENTS = [
+      {
+        id: 0,
+        emoji: '🌿',
+        cover: 'assets/pet_corgi.jpg',
+        bg: 'linear-gradient(135deg,#FBE5D0,#EFA873)',
+        title: '前滩滨江 · 周六草坪拍片局',
+        time: '本周六 15:00',
+        place: '前滩休闲公园草坪',
+        gate: '信誉≥90 · 免疫验真',
+        escrow: '¥29 到场秒退',
+        joined: 16,
+        limit: 20,
+        isJoined: false,
+        groupName: '温顺中大型犬 · 4人小圈',
+        perk: '现场试玩未上市「嗅闻布书」拍5秒视频，攒共创值免费领正式版',
+        matches: [
+          { name: '林溪', pet: '奶茶 · 2岁金毛', dist: '同住前滩', tag: '爱拍片', icebreaker: '豆包和奶茶都是2岁金毛，周六前滩草坪刚好让它俩闻闻交个朋友？' },
+          { name: '苏苏', pet: '布丁 · 1岁半柯基', dist: '信誉 98', tag: '温和好相处', icebreaker: '看到布丁也在前滩局，周六带上零食我们一起拍组草坪九宫格呀～' },
+          { name: '嘉琪', pet: '糯米 · 2岁萨摩', dist: '信誉 95', tag: '守时达人', icebreaker: '糯米和豆包体型性格都很合拍，周六分在同一小组，到时草坪见！' }
+        ]
+      },
+      {
+        id: 1,
+        emoji: '☕',
+        cover: 'assets/pet_ragdoll.jpg',
+        bg: 'linear-gradient(135deg,#FCE7E2,#ECA596)',
+        title: '徐汇滨江 · 周日宠物咖啡局',
+        time: '本周日 14:00',
+        place: '徐汇滨江江景露台',
+        gate: '信誉≥92 · 免疫验真',
+        escrow: '¥29 到场秒退',
+        joined: 12,
+        limit: 16,
+        isJoined: false,
+        groupName: '慢热友好 · 4人咖啡桌',
+        perk: '到场自动退押 + 免费尝鲜「冻干酸奶舔食杯」',
+        matches: [
+          { name: '安安', pet: '年糕 · 布偶猫', dist: '信誉 99', tag: '摄影达人', icebreaker: '年糕颜值太高啦！周日江景咖啡桌刚好一桌，顺便请教你怎么拍猫不糊～' },
+          { name: '小禾', pet: '芝麻 · 英短', dist: '同好喂养', tag: '爱聊好物', icebreaker: '周日徐汇滨江一起喝杯咖啡呀，听说现场还能试玩新出的静音逗猫球。' }
+        ]
+      },
+      {
+        id: 2,
+        emoji: '🐾',
+        cover: 'assets/pet_golden.jpg',
+        bg: 'linear-gradient(135deg,#E7F1EC,#A7CDBB)',
+        title: '世纪公园 · 短腿萌宠内测局',
+        time: '下周六 15:30',
+        place: '世纪公园宠物乐园',
+        gate: '信誉≥88 · 免疫验真',
+        escrow: '¥19 到场秒退',
+        joined: 18,
+        limit: 24,
+        isJoined: false,
+        groupName: '活泼寻宝 · 4人闯关组',
+        perk: '独家体验工厂新模「静音安抚球」，写1句真实反馈即享新品内购权',
+        matches: [
+          { name: '可乐妈', pet: '可乐 · 柯基', dist: '信誉 97', tag: '常驻领队', icebreaker: '可乐也在短腿闯关组！下周六一起组队测测那个新出的安抚球耐不耐咬～' }
+        ]
+      }
+    ];
+
+    const POSTS = [
+      {
+        id: 0, emoji: '🐶', bg: 'linear-gradient(135deg,#FBE5D0,#F3C59B)', name: '豆包', breed: '金毛 · 2岁', isVid: true,
+        caption: '想玩藏食布书',
+        mood: '精力过剩', predict: '接下来 2 小时容易拆家',
+        voice: '“快把零食藏进布书里，让我闻 15 分钟！”',
+        advices: ['① 先玩 15 分钟嗅闻藏食，把精力放出来', '② 别直接喂一整碗，分 3 次藏在不同翻页里', '③ 很适合「可机洗藏食嗅闻布书」($24.99)'],
+        toy: '可机洗狗狗嗅闻布书', price: '$24.99'
+      },
+      {
+        id: 1, emoji: '🐱', bg: 'linear-gradient(135deg,#E7F1EC,#C6DFD3)', name: '年糕', breed: '布偶 · 1岁半', isVid: false,
+        caption: '求滚球陪玩',
+        mood: '独处无聊', predict: '午后容易抓沙发或扒拉桌面',
+        voice: '“别以为我躺着就困了，快开那个会自己滚的球！”',
+        advices: ['① 打开低噪自动滚动球陪玩 10 分钟', '② 玩完给 3 颗冻干完成狩猎闭环，不会乱叫', '③ 很适合「静音感应逗猫球」($29.99)'],
+        toy: '静音感应逗猫球', price: '$29.99'
+      },
+      {
+        id: 2, emoji: '🐕', bg: 'linear-gradient(135deg,#FCE7E2,#F2C3B7)', name: '汤圆', breed: '柯基 · 3岁', isVid: true,
+        caption: '出门要冻干球',
+        mood: '黏人求安抚', predict: '主人出门后 15 分钟可能吠叫',
+        voice: '“你穿鞋是不是又要丢下我？留个好吃的球！”',
+        advices: ['① 出门前 5 分钟给出冰镇硅胶舔食球', '② 别做夸张告别，平静离开减少焦虑', '③ 很适合「食品硅胶冻干舔食套装」($28.99)'],
+        toy: '食品硅胶冻干舔食套装', price: '$28.99'
+      },
+      {
+        id: 3, emoji: '🐈', bg: 'linear-gradient(135deg,#F6EBD8,#E8D3B0)', name: '芝麻', breed: '英短 · 2岁', isVid: false,
+        caption: '吃太快换慢食盘',
+        mood: '干饭太急', predict: '进食过快容易饭后反胃吐粮',
+        voice: '“碗底见光了，快续粮！”',
+        advices: ['① 把主粮铺在硅胶慢食舔盘里，拉长到 8 分钟', '② 饭后 30 分钟别剧烈逗玩', '③ 很适合「母婴级硅胶慢食舔盘」($21.99)'],
+        toy: '母婴级硅胶慢食舔盘', price: '$21.99'
+      }
+    ];
+
+    let state = {
+      apiKey: localStorage.getItem('maobei_zhipu_key') || '',
+      textModel: 'glm-4-flash',
+      visionModel: 'glm-4.6v-flash',
+      memoryRules: [
+        '优先做「拍宠短视频 + 母婴级玩具」双向引流',
+        '10万-30万轻资产，优先复用毛绒和硅胶产线'
+      ],
+      radar: {
+        items: [
+          {
+            title: '食品硅胶冻干舔食套装',
+            cover: 'assets/pet_corgi.jpg',
+            stage: '共创中 · 即将出海美亚',
+            amazonPrice: '¥209',
+            crowdPrice: '¥89',
+            backed: 386,
+            target: 500,
+            isBacked: false,
+            adoptedCount: 3,
+            votedColor: 0,
+            colors: [
+              { name: '奶油杏', hex: '#E8A57B', pct: 62 },
+              { name: '鼠尾草绿', hex: '#7FA994', pct: 38 }
+            ],
+            advice: '母婴牙胶级铂金硅胶 + 自制酸奶冰格，洗碗机可洗无异味。',
+            adoptedTips: ['已采纳 @林溪：底部加宽防滑吸盘', '已采纳 @苏苏：配一个小号猫用冰格'],
+            factoryTip: '母婴级硅胶产线直出，满 500 份锁定最终模具排产，同步登陆美国亚马逊 $28.99。',
+            risk: '前 500 位享创始编号 #001-#500 与内测半价；未满额自动原路秒退。建议被采纳直接免单。',
+            fb: 'none',
+            note: ''
+          },
+          {
+            title: '可机洗狗狗嗅闻布书',
+            cover: 'assets/pet_golden.jpg',
+            stage: '配色定型 · 准备排产',
+            amazonPrice: '¥180',
+            crowdPrice: '¥79',
+            backed: 264,
+            target: 300,
+            isBacked: false,
+            adoptedCount: 2,
+            votedColor: 0,
+            colors: [
+              { name: '燕麦米', hex: '#DFD2BC', pct: 58 },
+              { name: '焦糖棕', hex: '#B97852', pct: 42 }
+            ],
+            advice: '欧美婴儿布书响纸工艺，双线耐撕咬，整件丢洗衣机。',
+            adoptedTips: ['已采纳 @阿杰：增加 2 个深藏食口袋延长寻宝时间'],
+            factoryTip: '复用欧美母婴布艺车缝线，国内宠友先内测打磨细节，同步发美国仓。',
+            risk: '前 300 位享创始编号与内测半价；未满额自动原路秒退。实拍视频入选出海素材送正式礼盒。',
+            fb: 'none',
+            note: ''
+          },
+          {
+            title: '静音互动狗狗安抚球',
+            cover: 'assets/pet_ragdoll.jpg',
+            stage: '样品实测 · 征集建议',
+            amazonPrice: '¥218',
+            crowdPrice: '¥99',
+            backed: 142,
+            target: 500,
+            isBacked: false,
+            adoptedCount: 1,
+            votedColor: 0,
+            colors: [
+              { name: '暖杏橘', hex: '#E87A3E', pct: 54 },
+              { name: '柔雾灰', hex: '#9E9B95', pct: 46 }
+            ],
+            advice: '外层套食品硅胶木地板不吵，包装扫码解锁成长相册。',
+            adoptedTips: ['已采纳 @嘉琪：增加夜间自动静音休眠模式'],
+            factoryTip: '静音小电机 + 食品硅胶包胶工艺，提前验证耐咬与续航后再发美国站。',
+            risk: '满 500 份启动排产，未满额原路秒退；首批共创宠友享永久内测白名单。',
+            fb: 'none',
+            note: ''
+          }
+        ]
+      }
+    };
+
+    let datasetTotal = 0;
+    let activeUserId = 'u_me';
+    let govState = {
+      me: { id: 'u_me', name: '豆包麻麻', role: 'owner', reputation: 128 },
+      users: [],
+      alerts: [],
+      tests: [],
+      verified_product_counts: {},
+      ledger: []
+    };
+
+    async function fetchGovState() {
+      try {
+        const r = await fetch(`/api/state?user_id=${activeUserId}`);
+        if (r.ok) {
+          govState = await r.json();
+          datasetTotal = govState.dataset_total || 0;
+          render();
+          if (activeSheet) renderSheet();
+        }
+      } catch (e) {}
+    }
+
+    async function switchDemoUser(uid) {
+      activeUserId = uid;
+      await fetchGovState();
+      showToast(`已切换身份：${govState.me.name}（信誉 ${govState.me.reputation}）`);
+    }
+
+    async function submitVote(targetType, targetId, voteVal) {
+      try {
+        const r = await fetch('/api/vote', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ target_type: targetType, target_id: targetId, voter_id: activeUserId, vote_val: voteVal })
+        });
+        const d = await r.json();
+        if (!r.ok) {
+          showToast(d.error || '投票失败');
+          return;
+        }
+        showToast(voteVal === 1 ? '🛡️ 已核验 · 你刚帮同城 86 位宠友避开风险' : (d.message || '核验已记入公开流水'));
+        await fetchGovState();
+      } catch (e) {
+        showToast('网络异常，请重试');
+      }
+    }
+
+    let evidenceB64 = '';
+    let evidenceLabel = '';
+
+    function pickEvidence(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        evidenceB64 = reader.result;
+        evidenceLabel = f.name;
+        showToast('已附现场实拍存证（自动防盗图查重）');
+        renderSheet();
+      };
+      reader.readAsDataURL(f);
+    }
+
+    async function flagFraud(targetType, targetId) {
+      const r = await fetch('/api/flag-fraud', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ target_type: targetType, target_id: targetId, reporter_id: activeUserId, reason: '疑似网图/刷评造假' })
+      });
+      const d = await r.json();
+      if (!r.ok) { showToast(d.error || '举报失败'); return; }
+      showToast(d.message || '已进入仲裁复审');
+      await fetchGovState();
+    }
+
+    async function submitSafetyAlert() {
+      const place = (document.getElementById('sa-place').value || '').trim();
+      const summary = (document.getElementById('sa-summary').value || '').trim();
+      const alert_type = document.getElementById('sa-type').value;
+      if (!place || !summary) { showToast('请填写地点与实况'); return; }
+      const r = await fetch('/api/safety-alert', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ author_id: activeUserId, place, summary, alert_type, district: '上海', evidence_b64: evidenceB64 })
+      });
+      const d = await r.json();
+      if (!r.ok) { showToast(d.error || '提交被拦截'); return; }
+      evidenceB64 = ''; evidenceLabel = '';
+      showToast(d.message || '已存证上报');
+      await fetchGovState();
+    }
+
+    async function submitProductTest(productTitle) {
+      const note = (document.getElementById('pt-note').value || '').trim();
+      const mins = parseInt(document.getElementById('pt-min').value || '15', 10);
+      if (!note) { showToast('先写一句真实试玩感受'); return; }
+      const r = await fetch('/api/product-test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          author_id: activeUserId,
+          product_title: productTitle,
+          pet_desc: `${petProfile.age}${petProfile.breed} · ${petProfile.weight}`,
+          durability_min: mins,
+          note,
+          evidence_b64: evidenceB64
+        })
+      });
+      const d = await r.json();
+      if (!r.ok) { showToast(d.error || '提交被拦截'); return; }
+      evidenceB64 = ''; evidenceLabel = '';
+      showToast(d.message || '实测已存证');
+      await fetchGovState();
+    }
+
+    async function fetchDatasetStats() {
+      await fetchGovState();
+    }
+
+    async function logFlywheel(event_type, payload) {
+      try {
+        const r = await fetch('/api/event', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ event_type, pet_profile: petProfile, payload })
+        });
+        if (r.ok) {
+          const d = await r.json();
+          datasetTotal = d.total || datasetTotal + 1;
+        }
+      } catch (e) {}
+    }
+
+    function rateSnapAccuracy(accurate) {
+      if (!snapResult) return;
+      snapResult.rated = accurate ? 'yes' : 'no';
+      logFlywheel('snap_label', Object.assign({ accurate, mediaType }, snapResult));
+      showToast(accurate ? `✨ 感谢贡献 · 你让毛贝更懂「${petProfile.breed}」了` : '✨ 感谢纠偏 · 你帮所有同品种毛孩变得更准');
+      renderSheet();
+    }
+
+    async function publishSnapToFeed() {
+      if (!snapResult) return;
+      const photoToSave = mediaDataUrl || 'assets/pet_golden.jpg';
+      const r = await fetch('/api/posts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          author_name: govState.me.name,
+          pet_name: petProfile.name,
+          breed: `${petProfile.breed} · ${petProfile.age}`,
+          is_vid: mediaType === 'video',
+          photo_url: photoToSave,
+          caption: (snapResult.mood || '今日瞬间') + ' · ' + (snapResult.predict2h || '').slice(0, 6),
+          mood: snapResult.mood || '活力满满',
+          predict: snapResult.predict2h || '状态不错',
+          voice: snapResult.voice || '“快陪我玩！”',
+          advices: snapResult.advices || []
+        })
+      });
+      if (r.ok) {
+        showToast('✨ 已发到晒毛贝 · 守护力 +1');
+        closeSheet();
+        switchNav('home');
+        switchFeed('feed');
+        await fetchGovState();
+      }
+    }
+
+    function drawGuardianPoster() {
+      const canvas = document.getElementById('guardianPosterCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = 720, H = 980;
+      canvas.width = W; canvas.height = H;
+
+      // Warm cocoa luxury background
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, '#3A2C27');
+      grad.addColorStop(1, '#261C18');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle gold inner border
+      ctx.strokeStyle = 'rgba(242, 201, 138, 0.38)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(28, 28, W - 56, H - 56);
+
+      // Header badge
+      ctx.fillStyle = '#F2C98A';
+      ctx.font = 'bold 26px "PingFang SC", sans-serif';
+      ctx.fillText('MAOBEI · 毛贝城市守护者护照', 60, 96);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 46px "PingFang SC", sans-serif';
+      ctx.fillText('第 0128 位创始守护者', 60, 162);
+
+      ctx.fillStyle = 'rgba(255,249,240,0.78)';
+      ctx.font = '24px "PingFang SC", sans-serif';
+      ctx.fillText(`${govState.me.name}  ·  ${petProfile.name} (${petProfile.breed})  ·  超越 94% 宠友`, 60, 208);
+
+      // Draw real pet photo nicely framed
+      const drawRest = () => {
+        // 3 macro stats box
+        const helped = 312 + datasetTotal * 14;
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        ctx.fillRect(60, 620, W - 120, 130);
+
+        const cols = [
+          { val: String(helped), lbl: '守护同城宠友(人)', color: '#F2C98A' },
+          { val: '3 款', lbl: '共创出海好物', color: '#FFFFFF' },
+          { val: String(govState.me.reputation), lbl: '社区公信信誉', color: '#A8E0C5' }
+        ];
+        cols.forEach((c, i) => {
+          const cx = 60 + ((W - 120) / 3) * (i + 0.5);
+          ctx.textAlign = 'center';
+          ctx.fillStyle = c.color;
+          ctx.font = 'bold 44px Georgia, serif';
+          ctx.fillText(c.val, cx, 686);
+          ctx.fillStyle = 'rgba(255,249,240,0.72)';
+          ctx.font = '21px "PingFang SC", sans-serif';
+          ctx.fillText(c.lbl, cx, 724);
+        });
+        ctx.textAlign = 'left';
+
+        // Slogan footer
+        ctx.fillStyle = '#F2C98A';
+        ctx.font = 'bold 28px "PingFang SC", sans-serif';
+        ctx.fillText('你随手一拍，守护整座城的毛孩子', 60, 822);
+
+        ctx.fillStyle = 'rgba(255,249,240,0.75)';
+        ctx.font = '20px "PingFang SC", sans-serif';
+        ctx.fillText('好玩具，由毛孩子定标准 · 扫码加入', 60, 864);
+
+        // Mini QR block
+        ctx.fillStyle = '#FFFBF4';
+        ctx.fillRect(W - 156, 790, 96, 96);
+        ctx.fillStyle = '#3A2C27';
+        for (let r = 0; r < 5; r++) {
+          for (let col = 0; col < 5; col++) {
+            if ((r + col) % 2 === 0 || (r === 0 && col < 3)) {
+              ctx.fillRect(W - 146 + col * 15, 800 + r * 15, 11, 11);
+            }
+          }
+        }
+
+        const dl = document.getElementById('posterDownloadLink');
+        if (dl) dl.href = canvas.toDataURL('image/png');
+      };
+
+      const img = new Image();
+      img.onload = () => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(60, 244, W - 120, 344);
+        ctx.clip();
+        const scale = Math.max((W - 120) / img.width, 344 / img.height);
+        const dw = img.width * scale;
+        const dh = img.height * scale;
+        ctx.drawImage(img, 60 + (W - 120 - dw) / 2, 244 + (344 - dh) / 2, dw, dh);
+        ctx.restore();
+        drawRest();
+      };
+      img.onerror = drawRest;
+      img.src = 'assets/pet_golden.jpg';
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2100);
+    }
+
+    async function callModel(model, messages, maxTokens = 1200) {
+      const res = await fetch('https://open.bigmodel.cn/api/paas/v4/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${state.apiKey}` },
+        body: JSON.stringify({ model, messages, temperature: 0.7, max_tokens: maxTokens })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      return data.choices[0].message.content;
+    }
+
+    function switchNav(t) {
+      navTab = t;
+      document.getElementById('nav-home').classList.toggle('on', t === 'home');
+      document.getElementById('nav-me').classList.toggle('on', t === 'me');
+      render();
+    }
+
+    function switchFeed(m) { feedMode = m; render(); }
+
+    function selectDay(e, i) {
+      e.stopPropagation();
+      selectedDay = i;
+      render();
+    }
+
+    function toggleFb(e, i, s) {
+      e.stopPropagation();
+      state.radar.items[i].fb = state.radar.items[i].fb === s ? 'none' : s;
+      showToast('已记下偏好');
+      render();
+    }
+
+    function voteColor(e, idx, cIdx) {
+      e.stopPropagation();
+      const item = state.radar.items[idx];
+      if (item.votedColor === cIdx) return;
+      item.votedColor = cIdx;
+      item.colors[cIdx].pct = Math.min(85, item.colors[cIdx].pct + 2);
+      item.colors[1 - cIdx].pct = 100 - item.colors[cIdx].pct;
+      logFlywheel('color_vote', { title: item.title, color: item.colors[cIdx].name });
+      showToast(`已投给「${item.colors[cIdx].name}」`);
+      if (activeSheet === 'oppDetail') renderSheet();
+      render();
+    }
+
+    function toggleBackCrowd(e, idx) {
+      if (e) e.stopPropagation();
+      const item = state.radar.items[idx];
+      item.isBacked = !item.isBacked;
+      item.backed += item.isBacked ? 1 : -1;
+      const serial = String(item.backed).padStart(4, '0');
+      logFlywheel('crowd_pledge', { title: item.title, crowdPrice: item.crowdPrice, amazonPrice: item.amazonPrice, isBacked: item.isBacked, serial });
+      showToast(item.isBacked ? `🎖️ 欢迎第 #${serial} 位创始共创人 · 编号将印在出海礼盒` : '已取消，原路秒退');
+      if (activeSheet === 'oppDetail') renderSheet();
+      render();
+    }
+
+    function saveCardNote(e, idx) {
+      if (e) e.stopPropagation();
+      const el = document.getElementById(`card-note-${idx}`);
+      if (!el) return;
+      const val = (el.value || '').trim();
+      state.radar.items[idx].note = val;
+      if (val) {
+        state.memoryRules.unshift(`关于「${state.radar.items[idx].title}」：${val}`);
+        logFlywheel('product_feedback', { title: state.radar.items[idx].title, note: val });
+      }
+      showToast('🌟 建议已入出海评审 · 被采纳将刻名致谢并免单');
+      render();
+    }
+
+    let activeIcebreaker = '';
+
+    async function regenerateIcebreaker(evIdx, mIdx) {
+      if (isBusy) return;
+      const ev = EVENTS[evIdx];
+      const m = ev.matches[mIdx];
+      isBusy = true; renderSheet();
+      try {
+        const txt = await callModel(state.textModel, [
+          { role: 'system', content: '你帮养宠人写一句自然、轻松、不尴尬的微信破冰开场白，30字以内，绝不出现AI字样。' },
+          { role: 'user', content: `我养${petProfile.age}${petProfile.breed}「${petProfile.name}」，对方是「${m.name}」养「${m.pet}」，一起参加「${ev.title}」，写一句自然打招呼的话。` }
+        ], 120);
+        m.icebreaker = txt.replace(/^["“]|["”]$/g, '').trim();
+        activeIcebreaker = m.icebreaker;
+        showToast('已换一句更自然的开场白');
+      } catch (e) {
+        showToast('换句失败，可以直接发当前这句');
+      } finally { isBusy = false; renderSheet(); }
+    }
+
+    function sendGreeting(name) {
+      showToast(`已向 ${name} 发出招呼，对方同意即可小窗聊`);
+      closeSheet();
+    }
+
+    function toggleJoinEvent(e, idx) {
+      if (e) e.stopPropagation();
+      const ev = EVENTS[idx];
+      ev.isJoined = !ev.isJoined;
+      ev.joined += ev.isJoined ? 1 : -1;
+      showToast(ev.isJoined ? `已锁位（${ev.escrow}，爽约金分给到场宠友）` : '已取消，保证金原路秒退');
+      if (activeSheet === 'eventDetail') renderSheet();
+      render();
+    }
+
+    function createEvent() {
+      const title = (document.getElementById('ev-title').value || '').trim();
+      const place = (document.getElementById('ev-place').value || '').trim();
+      const time = (document.getElementById('ev-time').value || '').trim();
+      if (!title) { showToast('先填一下活动名称'); return; }
+      EVENTS.unshift({
+        id: Date.now(),
+        emoji: '✨',
+        bg: 'linear-gradient(135deg,#FBE5D0,#ECA596)',
+        title,
+        time: time || '本周末 15:00',
+        place: place || '上海同城宠物友好草坪',
+        gate: '信誉≥90 · 免疫验真',
+        escrow: '¥29 到场秒退',
+        joined: 1,
+        limit: 16,
+        isJoined: true,
+        groupName: '自动按体型分组',
+        perk: '到场互签信誉 + 自由拍宠出片',
+        matches: [{ name: '林溪', pet: '奶茶 · 金毛', dist: '同城高匹配', tag: '已推荐', icebreaker: '刚发起一个周末草坪局，看奶茶性格很合拍，要不要一起来玩？' }]
+      });
+      showToast('高信任周末局已发布！');
+      closeSheet();
+      render();
+    }
+
+    function openSheet(type, payload = null) {
+      activeSheet = type;
+      sheetPayload = payload;
+      document.getElementById('sheetMask').classList.add('open');
+      renderSheet();
+    }
+
+    function closeSheet() {
+      activeSheet = null;
+      sheetPayload = null;
+      document.getElementById('sheetMask').classList.remove('open');
+    }
+
+    async function markMeToo(postIdx) {
+      const list = (govState.posts && govState.posts.length) ? govState.posts : POSTS;
+      const p = list[postIdx] || list[0];
+      await fetch('/api/me-too', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ post_id: p.id, pet_profile: petProfile, caption: p.caption, mood: p.mood })
+      });
+      showToast(`✨ 已共鸣 · 你帮毛贝多认出 1 条「${petProfile.breed}」共性行为`);
+      await fetchGovState();
+    }
+
+    async function submitSurvival(idx, status) {
+      const item = state.radar.items[idx];
+      item.day7 = status;
+      const labels = { intact: '完好爱玩', worn: '轻微磨损', broken: '已咬坏' };
+      await fetch('/api/survival-checkin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ product_title: item.title, status, pet_profile: petProfile })
+      });
+      showToast(`🛡️ 7天实测「${labels[status]}」已入耐咬公信库`);
+      await fetchGovState();
+    }
+
+    function savePetProfile() {
+      petProfile.name = (document.getElementById('pf-name').value || '豆包').trim();
+      petProfile.breed = (document.getElementById('pf-breed').value || '金毛').trim();
+      petProfile.age = (document.getElementById('pf-age').value || '2岁').trim();
+      showToast('档案已更新');
+      closeSheet();
+      render();
+    }
+
+    function pickMedia() { document.getElementById('mediaPicker').click(); }
+
+    function compressImg(src) {
+      const c = document.createElement('canvas');
+      const w = src.videoWidth || src.naturalWidth || src.width;
+      const h = src.videoHeight || src.naturalHeight || src.height;
+      const sc = Math.min(1, 720 / w);
+      c.width = Math.round(w * sc);
+      c.height = Math.round(h * sc);
+      c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', 0.8);
+    }
+
+    function onMediaPicked(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      mediaType = f.type.startsWith('video/') ? 'video' : 'image';
+      mediaUrl = URL.createObjectURL(f);
+      mediaDataUrl = '';
+      snapResult = null;
+      renderSheet();
+      if (mediaType === 'image') {
+        const img = new Image();
+        img.onload = () => { mediaDataUrl = compressImg(img); };
+        img.src = mediaUrl;
+      } else {
+        const v = document.createElement('video');
+        v.src = mediaUrl; v.muted = true;
+        v.onloadeddata = () => { v.currentTime = Math.min(1, (v.duration || 2) * 0.3); };
+        v.onseeked = () => { mediaDataUrl = compressImg(v); };
+      }
+    }
+
+    async function runSnap() {
+      if (isBusy) return;
+      if (!mediaUrl || !state.apiKey) {
+        snapResult = {
+          mood: '精力过剩',
+          predict2h: '接下来 2 小时容易拆家',
+          voice: '“快把零食藏进布书里，让我闻 15 分钟！”',
+          advices: [
+            '① 先玩 15 分钟嗅闻藏食，把精力放出来',
+            '② 抹一点无糖酸奶在舔盘上安抚情绪',
+            '③ 很适合「可机洗藏食嗅闻布书」($24.99)'
+          ]
+        };
+        showToast('已读懂它的状态');
+        renderSheet();
+        return;
+      }
+      isBusy = true; renderSheet();
+      try {
+        const raw = await callModel(state.visionModel, [{
+          role: 'user',
+          content: [
+            { type: 'image_url', image_url: { url: mediaDataUrl } },
+            { type: 'text', text: '你是温暖极简的宠物管家，说大白话、绝不出现AI字样。只返回纯JSON：{"mood":"4字情绪","predict2h":"未来2小时预测(12字内)","voice":"20字内宠物独白","advices":["① 立刻怎么做","② 喂养安抚","③ 适合什么母婴级玩具"]}' }
+          ]
+        }], 700);
+        const clean = raw.replace(/```(?:json)?|```/g, '').trim();
+        snapResult = JSON.parse(clean.slice(clean.indexOf('{'), clean.lastIndexOf('}') + 1));
+      } catch (e) {
+        showToast('网络有点慢，再试一次');
+      } finally { isBusy = false; renderSheet(); }
+    }
+
+    async function refreshForecast() {
+      if (isBusy) return;
+      const dirEl = document.getElementById('dirInp');
+      if (dirEl && dirEl.value.trim()) customDirection = dirEl.value.trim();
+      isBusy = true; render();
+      try {
+        const today = new Date().toISOString().slice(0, 10);
+        const rules = state.memoryRules.join('；');
+        const fbs = state.radar.items
+          .filter(x => x.fb !== 'none' || x.note)
+          .map(x => `${x.title}(${x.fb === 'liked' ? '看好' : x.fb === 'rejected' ? '跳过' : '点评'}${x.note ? '：' + x.note : ''})`)
+          .join('；');
+        const dirBlock = customDirection ? `本轮特别要求：${customDirection}。` : '';
+        const raw = await callModel(state.textModel, [
+          { role: 'system', content: '你是宠物爆品预测与工厂众筹策划专家，极简大白话、不出现AI字样，只输出纯JSON。' },
+          { role: 'user', content: `日期${today}。我们有两家中国母婴级玩具工厂+美国亚马逊渠道，把未来30-90天美国爆品提前拿出来给国内宠友半价众筹（比亚马逊便宜一半）。偏好：${rules}。反馈：${fbs || '无'}。${dirBlock}输出3个工厂半价众筹提案：{"items":[{"title":"产品名","channel":"美亚同级 · 工厂直出","amazonPrice":"¥209","crowdPrice":"¥89","saveTag":"比亚马逊省 ¥120","backed":128,"target":400,"daysLeft":7,"advice":"一句话卖点","factoryTip":"怎么复用玩具厂产线并同步发美国站","risk":"满额排产、未成团自动原路秒退"}]}` }
+        ], 1500);
+        const clean = raw.replace(/```(?:json)?|```/g, '').trim();
+        const parsed = JSON.parse(clean.slice(clean.indexOf('{'), clean.lastIndexOf('}') + 1));
+        state.radar.items = (parsed.items || []).map(x => Object.assign({ isBacked: false, fb: 'none', note: '', cogs: '出厂直供', fba: '省去美亚佣金/海运', net: '直省 55%+' }, x));
+        showToast('已按你的想法生成新一批工厂半价众筹');
+      } catch (e) {
+        showToast('刷新失败，请重试');
+      } finally { isBusy = false; render(); }
+    }
+
+    function addRule() {
+      const el = document.getElementById('ruleInp');
+      const v = (el.value || '').trim();
+      if (!v) return;
+      state.memoryRules.unshift(v);
+      showToast('已记住');
+      render();
+    }
+
+    function renderSheet() {
+      const b = document.getElementById('sheetBody');
+
+      if (activeSheet === 'dayDetail') {
+        const d = DAYS[selectedDay];
+        b.innerHTML = `
+          <div class="handle"></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <div>
+              <div style="font-size:17px; font-weight:800;">${d.title} · ${d.score}分</div>
+              <div style="font-size:12px; color:var(--muted);">${d.sub}</div>
+            </div>
+            <span class="pill pill-orange">${petProfile.name}专属日程</span>
+          </div>
+          <div class="rank-card"><strong>☀️ 早上</strong><div style="font-size:12px; color:var(--muted); margin-top:3px;">${d.morning}</div></div>
+          <div class="rank-card"><strong>🌤️ 下午</strong><div style="font-size:12px; color:var(--muted); margin-top:3px;">${d.afternoon}</div></div>
+          <div class="rank-card"><strong>🌙 晚上</strong><div style="font-size:12px; color:var(--muted); margin-top:3px;">${d.evening}</div></div>
+          <div class="rank-card" style="background:var(--sage-bg); border-color:#D5EAE0; color:#234C3A; font-size:12.5px;">
+            <strong>🌿 今日推荐玩具</strong>：${d.matchToy}
+          </div>
+          <button class="btn-orange" onclick="closeSheet();openSheet('camera')">📸 拍一张看看现在状态</button>
+        `;
+      } else if (activeSheet === 'poster') {
+        b.innerHTML = `
+          <div class="handle"></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <div style="font-size:16px; font-weight:800;">🎖️ 我的城市守护者护照</div>
+            <button class="chip" onclick="closeSheet()">关闭</button>
+          </div>
+          <canvas id="guardianPosterCanvas" style="width:100%; border-radius:16px; display:block; margin-bottom:12px; box-shadow:0 12px 28px rgba(47,36,32,0.2);"></canvas>
+          <a id="posterDownloadLink" download="maobei_guardian_passport.png" class="btn-orange" style="display:block; text-align:center; text-decoration:none;">保存高清海报发朋友圈</a>
+        `;
+        setTimeout(drawGuardianPoster, 30);
+      } else if (activeSheet === 'postDetail') {
+        const list = (govState.posts && govState.posts.length) ? govState.posts : POSTS;
+        const p = list[sheetPayload] || list[0];
+        const photoSrc = p.photo_url || 'assets/pet_golden.jpg';
+        const pName = p.pet_name || p.name;
+        b.innerHTML = `
+          <div class="handle"></div>
+          <div style="height:210px; border-radius:18px; overflow:hidden; margin-bottom:12px; position:relative; background:#F4ECE0;">
+            <img src="${photoSrc}" style="width:100%; height:100%; object-fit:cover; display:block;" />
+            <div class="post-scrim"></div>
+            <span style="position:absolute; left:14px; bottom:12px; color:#FFF; font-weight:800; font-size:15px; text-shadow:0 1px 6px rgba(0,0,0,0.4);">${pName} · ${p.breed}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span class="pill pill-orange">${p.mood}</span>
+            <span style="font-size:12.5px; color:var(--orange-deep); font-weight:700;">${p.predict}</span>
+          </div>
+          <div style="border-left:3px solid var(--orange); padding:7px 10px; background:#FFF; border-radius:0 10px 10px 0; font-size:14px; font-weight:700; margin-bottom:10px;">${p.voice}</div>
+          <div style="background:var(--sage-bg); border-radius:13px; padding:10px 12px; font-size:12.5px; color:#234C3A; line-height:1.65; margin-bottom:12px;">
+            ${(p.advices || []).map(a => `<div>${a}</div>`).join('')}
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="chip" style="flex:1; padding:10px; font-weight:700;" onclick="markMeToo(${sheetPayload})">🙋 我家也这样</button>
+            <button class="btn-orange" style="flex:1;" onclick="closeSheet();switchFeed('rank')">看同款共创</button>
+          </div>
+        `;
+      } else if (activeSheet === 'oppDetail') {
+        const item = state.radar.items[sheetPayload];
+        const pct = Math.min(100, Math.round((item.backed / item.target) * 100));
+        const serial = String(item.backed + (item.isBacked ? 0 : 1)).padStart(4, '0');
+        b.innerHTML = `
+          <div class="handle"></div>
+          <div style="margin-bottom:10px;">
+            <span class="pill pill-sage">${item.stage}</span>
+            <span class="pill pill-orange" style="margin-left:4px;">内测半价</span>
+            <div style="font-size:18px; font-weight:800; margin-top:6px;">${item.title}</div>
+          </div>
+
+          <!-- 4 阶段出海诞生链路 -->
+          <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin-bottom:12px; text-align:center; font-size:11px;">
+            <div style="padding:6px 2px; border-radius:9px; background:var(--sage-bg); color:var(--sage); font-weight:700;">① 趋势提案</div>
+            <div style="padding:6px 2px; border-radius:9px; background:var(--orange); color:#FFF; font-weight:700;">② 宠友共创</div>
+            <div style="padding:6px 2px; border-radius:9px; background:#F4ECE0; color:var(--muted);">③ 定型排产</div>
+            <div style="padding:6px 2px; border-radius:9px; background:#F4ECE0; color:var(--muted);">④ 登陆美亚</div>
+          </div>
+
+          <div style="display:flex; align-items:baseline; gap:10px; margin-bottom:8px;">
+            <span style="font-family:Georgia,serif; font-size:28px; font-weight:800; color:var(--orange);">${item.crowdPrice}</span>
+            <span style="font-size:13px; color:var(--muted); text-decoration:line-through;">美亚发售价 ${item.amazonPrice}</span>
+            <span style="margin-left:auto; font-size:12px; font-weight:700; color:var(--sage);">创始编号 #${serial}</span>
+          </div>
+
+          <div style="height:7px; border-radius:999px; background:#F1E7D9; overflow:hidden; margin-bottom:12px;">
+            <div style="height:100%; width:${pct}%; background:linear-gradient(90deg,#F18B50,#E87A3E); border-radius:999px;"></div>
+          </div>
+
+          <!-- 配色投票（收进详情，列表更极简） -->
+          <div class="rank-card">
+            <strong style="font-size:13px;">🎨 投票定开模配色</strong>
+            <div style="display:flex; gap:6px; margin-top:8px;">
+              ${(item.colors || []).map((c, ci) => `
+                <div onclick="voteColor(event, ${sheetPayload}, ${ci})" style="flex:1; display:flex; align-items:center; justify-content:space-between; padding:7px 10px; border-radius:10px; font-size:12.5px; cursor:pointer; background:${item.votedColor === ci ? '#FFF6EC' : 'var(--bg)'}; border:1px solid ${item.votedColor === ci ? 'var(--orange)' : 'var(--border)'};">
+                  <span style="display:flex; align-items:center; gap:5px; font-weight:600;">
+                    <span style="width:11px; height:11px; border-radius:50%; background:${c.hex}; display:inline-block;"></span>${c.name}
+                  </span>
+                  <span style="font-weight:700; color:${item.votedColor === ci ? 'var(--orange)' : 'var(--muted)'};">${c.pct}%</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- 7天物理耐咬存活回访（最稀缺数据） -->
+          <div class="rank-card">
+            <strong style="font-size:13px;">⏱️ 7 天耐咬回访（1秒贡献实测）</strong>
+            <div style="display:flex; gap:6px; margin-top:8px;">
+              <button class="chip ${item.day7 === 'intact' ? 'on' : ''}" style="flex:1;" onclick="submitSurvival(${sheetPayload}, 'intact')">完好爱玩</button>
+              <button class="chip ${item.day7 === 'worn' ? 'on' : ''}" style="flex:1;" onclick="submitSurvival(${sheetPayload}, 'worn')">轻微磨损</button>
+              <button class="chip" style="flex:1; ${item.day7 === 'broken' ? 'background:var(--blush);color:#FFF;border-color:var(--blush);' : ''}" onclick="submitSurvival(${sheetPayload}, 'broken')">已咬坏</button>
+            </div>
+          </div>
+
+          <div class="rank-card">
+            <strong>✨ 已采纳 ${item.adoptedCount} 条建议（采纳即免单）</strong>
+            <div style="font-size:12.5px; color:var(--sage); margin:5px 0 8px; line-height:1.6;">
+              ${(item.adoptedTips || []).map(t => `<div>· ${t}</div>`).join('')}
+            </div>
+            <div style="display:flex; gap:6px;">
+              <input id="card-note-${sheetPayload}" class="txt-inp" value="${item.note || ''}" placeholder="提一条改进建议..." style="background:var(--bg);" />
+              <button class="chip" style="white-space:nowrap; font-weight:700; color:var(--orange-deep); border-color:#E8B594;" onclick="saveCardNote(event, ${sheetPayload})">提交</button>
+            </div>
+          </div>
+
+          <div class="rank-card">
+            <strong>🔬 真实宠友耐咬/安全实测（花钱买不到）</strong>
+            ${(govState.tests || []).filter(t => t.product_title === item.title).map(t => `
+              <div style="padding:8px 0; border-top:1px solid var(--border); margin-top:6px; font-size:12.5px;">
+                <div style="display:flex; justify-content:space-between;">
+                  <strong>${t.author_name} · ${t.pet_desc}</strong>
+                  <span style="color:${t.status === 'verified' ? 'var(--sage)' : 'var(--orange-deep)'}; font-weight:700;">${t.status === 'verified' ? '✓ 已核验' : `待核验(${t.net_votes}/3)`}</span>
+                </div>
+                <div style="color:#5C4334; margin-top:3px;">实玩 ${t.durability_min} 分钟：${t.note}</div>
+                ${t.status === 'pending' ? `
+                  <div style="display:flex; gap:6px; margin-top:5px;">
+                    <button class="chip" style="padding:3px 9px; font-size:11.5px; color:var(--sage);" onclick="submitVote('product_test', ${t.id}, 1)">✓ 实测属实</button>
+                    <button class="chip" style="padding:3px 9px; font-size:11.5px; color:var(--blush);" onclick="submitVote('product_test', ${t.id}, -1)">✕ 疑似刷评</button>
+                  </div>
+                ` : ''}
+              </div>
+            `).join('')}
+            <div style="display:flex; gap:6px; margin-top:8px;">
+              <input id="pt-min" class="txt-inp" value="20" style="max-width:60px;" placeholder="分钟" />
+              <input id="pt-note" class="txt-inp" placeholder="写下真实试玩时长与耐咬反馈..." />
+              <button class="chip" style="white-space:nowrap; font-weight:700; color:var(--orange-deep);" onclick="submitProductTest('${item.title}')">提交实测</button>
+            </div>
+          </div>
+
+          <div class="rank-card"><strong>🌍 品质与出海同步</strong><div style="font-size:12.5px; color:var(--muted); margin-top:4px;">${item.factoryTip}</div></div>
+          <div class="rank-card" style="background:var(--sage-bg); border-color:#D5EAE0; color:#234C3A;"><strong>🛡️ 创始内测权益</strong><div style="font-size:12.5px; margin-top:4px;">${item.risk}</div></div>
+
+          <button class="btn-orange" style="${item.isBacked ? 'background:var(--sage);' : ''}" onclick="toggleBackCrowd(null, ${sheetPayload})">
+            ${item.isBacked ? `✓ 已锁创始编号 #${serial}` : `加入共创 · ${item.crowdPrice}（内测半价）`}
+          </button>
+        `;
+      } else if (activeSheet === 'safetyMap') {
+        const alerts = govState.alerts || [];
+        b.innerHTML = `
+          <div class="handle"></div>
+          <div style="background:linear-gradient(135deg,#3A2C27,#4E3B34); color:#FFF9F0; border-radius:16px; padding:12px 14px; margin-bottom:12px;">
+            <div style="font-size:12px; color:var(--gold); font-weight:700;">你随手一拍，守护整座城的毛孩子</div>
+            <div style="font-size:14px; font-weight:800; margin-top:3px;">上海宠友已共同守护 1,428 次安全遛宠 · 拦截 19 次风险</div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <div>
+              <div style="font-size:16px; font-weight:800;">🗺️ 城市宠物安全与友好实况</div>
+              <div style="font-size:12px; color:var(--muted);">社区核验净票 ≥3 生效 · 虚假上报扣 20 信誉</div>
+            </div>
+            <span class="pill pill-sage">信誉 ${govState.me.reputation}</span>
+          </div>
+
+          ${alerts.map(a => {
+            const typeLbl = a.alert_type === 'poison' ? '⚠️ 异物/投毒预警' : (a.alert_type === 'disease' ? '🦟 蜱虫/疫情预警' : '🌿 友好草坪实况');
+            const stLbl = a.status === 'verified' ? '✓ 已核验生效' : (a.status === 'rejected' ? '✕ 判定不实' : `待核验 (${a.net_votes}/3)`);
+            const stColor = a.status === 'verified' ? 'var(--sage)' : (a.status === 'rejected' ? 'var(--blush)' : 'var(--orange-deep)');
+            return `
+              <div class="rank-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                  <span class="pill ${a.alert_type === 'park' ? 'pill-sage' : 'pill-orange'}">${typeLbl}</span>
+                  <span style="font-size:12px; font-weight:700; color:${stColor};">${stLbl}</span>
+                </div>
+                <div style="font-size:14.5px; font-weight:800; margin-bottom:3px;">📍 ${a.place}</div>
+                <div style="font-size:12.5px; color:#5C4334; margin-bottom:8px;">${a.summary}</div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <span style="font-size:11.5px; color:var(--muted);">上报：${a.author_name}${a.evidence_hash ? ' · 存证#' + a.evidence_hash.slice(0, 6) : ''}</span>
+                  <div style="display:flex; gap:6px;">
+                    ${a.status === 'pending' ? `
+                      <button class="chip" style="padding:4px 10px; font-weight:700; color:var(--sage);" onclick="submitVote('safety', ${a.id}, 1)">✓ 属实</button>
+                      <button class="chip" style="padding:4px 10px; font-weight:700; color:var(--blush);" onclick="submitVote('safety', ${a.id}, -1)">✕ 不实</button>
+                    ` : ''}
+                    ${a.status !== 'rejected' ? `<button class="chip" style="padding:4px 9px; font-size:11px; color:var(--blush);" onclick="flagFraud('safety', ${a.id})">🚨 举报造假</button>` : ''}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+
+          <div class="rank-card" style="background:#FFF6EC; border-color:#F2DFC9;">
+            <strong style="font-size:13.5px;">+ 实拍上报（须附现场图防盗图 · 质押 5 信誉）</strong>
+            <div style="display:flex; flex-direction:column; gap:7px; margin-top:8px;">
+              <select id="sa-type" class="txt-inp">
+                <option value="poison">⚠️ 疑似投毒 / 危险异物</option>
+                <option value="disease">🦟 蜱虫 / 局部疫情预警</option>
+                <option value="park">🌿 真实宠物友好草坪实况</option>
+              </select>
+              <input id="sa-place" class="txt-inp" placeholder="具体地点（如：前滩公园西侧草坪）" />
+              <input id="sa-summary" class="txt-inp" placeholder="一句话实况描述..." />
+              <button class="chip" style="text-align:center; font-weight:700; color:var(--orange-deep); border-color:#E8B594;" onclick="document.getElementById('evidencePicker').click()">
+                ${evidenceLabel ? '✓ 已附实拍存证：' + evidenceLabel : '📷 必选：上传现场实拍图（自动查重防造假）'}
+              </button>
+              <button class="btn-orange" onclick="submitSafetyAlert()">存证上报并进入核验</button>
+            </div>
+          </div>
+        `;
+      } else if (activeSheet === 'trustCard') {
+        b.innerHTML = `
+          <div class="handle"></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <div>
+              <div style="font-size:17px; font-weight:800;">🛡️ ${petProfile.name}的信任护照</div>
+              <div style="font-size:12px; color:var(--muted);">存证编号 ${TRUST_PROFILE.badgeId} · 宠友互签不可篡改</div>
+            </div>
+            <div style="font-family:Georgia,serif; font-size:28px; font-weight:800; color:var(--sage);">${TRUST_PROFILE.score}</div>
+          </div>
+          <div class="grid-3-mini">
+            <div class="mini-stat"><div style="font-size:11px; color:var(--muted);">免疫凭证</div><div style="font-size:13px; font-weight:800; color:var(--sage); margin-top:2px;">已验真</div></div>
+            <div class="mini-stat"><div style="font-size:11px; color:var(--muted);">按时赴约</div><div style="font-size:13px; font-weight:800; margin-top:2px;">${TRUST_PROFILE.attended} 次</div></div>
+            <div class="mini-stat"><div style="font-size:11px; color:var(--muted);">爽约记录</div><div style="font-size:13px; font-weight:800; color:var(--sage); margin-top:2px;">${TRUST_PROFILE.noShow} 次</div></div>
+          </div>
+          <div class="rank-card">
+            <strong>🤝 线下宠友共同见证</strong>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
+              ${TRUST_PROFILE.peerTags.map(t => `<span class="pill pill-sage">${t}</span>`).join('')}
+            </div>
+            <div style="font-size:12px; color:var(--muted); margin-top:8px;">每次线下局到场扫码签到 + 宠友互签累计信誉，信誉 ≥ 90 自动解锁高信任精品局。</div>
+          </div>
+          <button class="btn-orange" onclick="closeSheet()">知道了</button>
+        `;
+      } else if (activeSheet === 'icebreaker') {
+        const { evIdx, mIdx } = sheetPayload;
+        const ev = EVENTS[evIdx];
+        const m = ev.matches[mIdx];
+        b.innerHTML = `
+          <div class="handle"></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <div>
+              <div style="font-size:16px; font-weight:800;">和 ${m.name} 打个招呼</div>
+              <div style="font-size:12px; color:var(--muted);">${m.pet} · ${m.dist} · ${m.tag}</div>
+            </div>
+            <span class="pill pill-sage">同组匹配</span>
+          </div>
+          <div class="rank-card" style="background:#FFF6EC; border-color:#F2DFC9;">
+            <div style="font-size:12px; color:var(--orange-deep); font-weight:700; margin-bottom:4px;">帮你准备好了自然开场白</div>
+            <div style="font-size:14px; font-weight:700; color:var(--text); line-height:1.5;">“${m.icebreaker}”</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="chip" style="flex:1; padding:11px; font-weight:700;" onclick="regenerateIcebreaker(${evIdx}, ${mIdx})">${isBusy ? '换句中...' : '🔄 换一句'}</button>
+            <button class="btn-orange" style="flex:1.4;" onclick="sendGreeting('${m.name}')">发出招呼</button>
+          </div>
+        `;
+      } else if (activeSheet === 'eventDetail') {
+        const ev = EVENTS[sheetPayload];
+        b.innerHTML = `
+          <div class="handle"></div>
+          <div style="height:112px; border-radius:18px; background:${ev.bg}; padding:12px 14px; display:flex; flex-direction:column; justify-content:space-between; margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="pill pill-orange">🛡️ ${ev.gate}</span>
+              <span style="font-size:12.5px; font-weight:800; color:#FFF; text-shadow:0 1px 4px rgba(0,0,0,0.3);">${ev.joined}/${ev.limit}人</span>
+            </div>
+            <div style="font-size:16.5px; font-weight:800; color:#FFF; text-shadow:0 1px 6px rgba(0,0,0,0.3);">${ev.title}</div>
+          </div>
+
+          <!-- 不可篡改信任保障 3 件套 -->
+          <div class="rank-card" style="background:var(--sage-bg); border-color:#D5EAE0; color:#234C3A; font-size:12.5px; line-height:1.6;">
+            <strong>🛡️ 安全与防鸽机制</strong>
+            <div>· 仅限免疫已验真 & 信誉达标宠友入场</div>
+            <div>· 保证金 <strong>${ev.escrow}</strong>，到场扫码自动原路退回，爽约金平分给到场宠友</div>
+            <div>· 散场宠友互相见证打卡，沉淀个人信誉分</div>
+          </div>
+
+          <!-- 自动分好的同频 4 人小组 + 一键破冰 -->
+          <div class="rank-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <strong>✨ 已为你匹配同频小圈</strong>
+              <span style="font-size:11.5px; color:var(--orange-deep); font-weight:700;">${ev.groupName}</span>
+            </div>
+            ${ev.matches.map((m, mi) => `
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-top:1px solid var(--border);">
+                <div>
+                  <div style="font-size:13.5px; font-weight:700;">${m.name} <span style="font-size:12px; font-weight:500; color:var(--muted);">· ${m.pet}</span></div>
+                  <div style="font-size:11.5px; color:var(--muted);">${m.dist} · ${m.tag}</div>
+                </div>
+                <button class="chip" style="font-weight:700; color:var(--orange-deep); border-color:#E8B594;" onclick="openSheet('icebreaker', {evIdx:${sheetPayload}, mIdx:${mi}})">打个招呼</button>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="rank-card" style="font-size:12.5px; color:#5C4334;">
+            <strong>🎁 现场新品共创</strong>：${ev.perk}
+          </div>
+
+          <button class="btn-orange" style="${ev.isJoined ? 'background:var(--sage);' : ''}" onclick="toggleJoinEvent(null, ${sheetPayload})">
+            ${ev.isJoined ? '✓ 已锁位（到场扫码秒退押金）' : `锁位报名（${ev.escrow}）`}
+          </button>
+        `;
+      } else if (activeSheet === 'newEvent') {
+        b.innerHTML = `
+          <div class="handle"></div>
+          <div style="font-size:16px; font-weight:800; margin-bottom:10px;">✨ 发起周末萌宠局</div>
+          <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
+            <input id="ev-title" class="txt-inp" placeholder="活动名称（如：前滩草坪金毛聚会）" />
+            <input id="ev-time" class="txt-inp" placeholder="时间（如：本周六 15:00）" />
+            <input id="ev-place" class="txt-inp" placeholder="地点（如：前滩休闲公园 / 徐汇滨江）" />
+          </div>
+          <button class="btn-orange" onclick="createEvent()">发布活动</button>
+        `;
+      } else if (activeSheet === 'prefsSheet') {
+        b.innerHTML = `
+          <div class="handle"></div>
+          <div style="font-size:16px; font-weight:800; margin-bottom:10px;">🎯 我的选品偏好</div>
+          <div style="display:flex; gap:6px; margin-bottom:10px;">
+            <input id="ruleInp" class="txt-inp" placeholder="如：只做毛绒和硅胶" />
+            <button class="btn-orange" style="width:auto; padding:0 14px; font-size:13px;" onclick="addRule();renderSheet()">记住</button>
+          </div>
+          ${state.memoryRules.map((r, i) => `
+            <div style="display:flex; justify-content:space-between; gap:8px; padding:9px 11px; background:#FFF; border:1px solid var(--border); border-radius:11px; font-size:13px; margin-bottom:7px;">
+              <span>${r}</span>
+              <span style="color:var(--blush); cursor:pointer; font-weight:700;" onclick="state.memoryRules.splice(${i},1);renderSheet();render()">删</span>
+            </div>
+          `).join('')}
+        `;
+      } else if (activeSheet === 'govSheet') {
+        b.innerHTML = `
+          <div class="handle"></div>
+          <div style="font-size:16px; font-weight:800; margin-bottom:10px;">⚖️ 三方共治身份与公开流水</div>
+          <div class="rank-card">
+            <div style="font-size:13px; font-weight:700; margin-bottom:8px;">切换体验身份（当前信誉 ${govState.me.reputation}）</div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              ${(govState.users || []).map(u => `
+                <button class="chip ${u.id === activeUserId ? 'on' : ''}" onclick="switchDemoUser('${u.id}')">${u.name} (${u.reputation})</button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="rank-card">
+            <div style="font-size:13.5px; font-weight:800; margin-bottom:6px;">📜 公开信誉流水</div>
+            ${(govState.ledger || []).slice(0, 6).map(l => `
+              <div style="display:flex; justify-content:space-between; gap:8px; padding:7px 0; border-top:1px solid var(--border); font-size:12.5px;">
+                <span style="color:#5C4334;"><strong>${l.user_name}</strong> · ${l.reason}</span>
+                <span style="font-weight:800; color:${l.delta >= 0 ? 'var(--sage)' : 'var(--blush)'}; white-space:nowrap;">${l.delta >= 0 ? '+' : ''}${l.delta}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (activeSheet === 'datasetSheet') {
+        b.innerHTML = `
+          <div class="handle"></div>
+          <div style="font-size:16px; font-weight:800; margin-bottom:8px;">📦 开放实证数据与共建</div>
+          <div class="rank-card" style="background:var(--sage-bg); border-color:#D5EAE0; color:#234C3A;">
+            <div style="font-size:14px; font-weight:800; margin-bottom:4px;">已沉淀 ${datasetTotal} 条带权重实证样本</div>
+            <div style="font-size:12.5px; color:#466F5C; line-height:1.6;">遵循 MaoBei Open Schema v3（核验通过 1.0 · 7天耐咬 0.95 · 同品种共鸣 0.75 · 造假自动归零）。</div>
+          </div>
+          <div class="rank-card" style="font-size:12.5px; color:#5C4334; line-height:1.6;">
+            <strong>🤝 MIT 开源 · 欢迎复制共建</strong>
+            <div style="margin-top:3px;">欢迎任何城市的宠友与开发者复制本项目开设本地分站，共同守护毛孩子。</div>
+          </div>
+          <a href="/api/dataset/export" download="maobei_verified_dataset.jsonl" class="btn-orange" style="display:block; text-align:center; text-decoration:none; background:var(--sage);">导出开放训练集（JSONL）</a>
+        `;
+      } else if (activeSheet === 'care') {
+        b.innerHTML = `
+          <div class="handle"></div>
+          <div style="font-size:16px; font-weight:800; margin-bottom:10px;">🐶 ${petProfile.name}的档案与提醒</div>
+          <div style="display:flex; gap:6px; margin-bottom:10px;">
+            <input id="pf-name" class="txt-inp" value="${petProfile.name}" placeholder="名字" />
+            <input id="pf-breed" class="txt-inp" value="${petProfile.breed}" placeholder="品种" />
+            <input id="pf-age" class="txt-inp" value="${petProfile.age}" placeholder="年龄" style="max-width:74px;" />
+          </div>
+          <div class="rank-card"><strong>6 天后 · 体外驱虫</strong><div style="font-size:12px; color:var(--muted); margin-top:3px;">滴药前后 48 小时先别洗澡。</div></div>
+          <div class="rank-card"><strong>14 天后 · 换毛高峰</strong><div style="font-size:12px; color:var(--sage); margin-top:3px;">隔天用硅胶梳顺毛 5 分钟。</div></div>
+          <button class="btn-orange" onclick="savePetProfile()">保存档案</button>
+        `;
+      } else if (activeSheet === 'camera') {
+        b.innerHTML = `
+          <div class="handle"></div>
+          <div style="font-size:16px; font-weight:800; margin-bottom:10px;">📸 拍照片 / 拍 5 秒短视频</div>
+          <div onclick="pickMedia()" style="height:164px; border-radius:16px; background:#FFF6EC; border:1.5px dashed #E8B594; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; overflow:hidden; margin-bottom:10px;">
+            ${mediaUrl
+              ? (mediaType === 'video' ? `<video src="${mediaUrl}" autoplay loop muted style="width:100%;height:100%;object-fit:cover;"></video>` : `<img src="${mediaUrl}" style="width:100%;height:100%;object-fit:cover;" />`)
+              : `<div style="font-size:30px; margin-bottom:4px;">🐾</div><div style="font-size:13px; font-weight:700;">拍一张或选段视频</div>`}
+          </div>
+          <button class="btn-orange" onclick="runSnap()">${isBusy ? '正在看画面...' : (mediaUrl ? '看看它在想什么' : '看个示例')}</button>
+          ${snapResult ? `
+            <div style="background:#FFF; border:1px solid var(--border); border-radius:15px; padding:12px; margin-top:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span class="pill pill-orange">${snapResult.mood}</span>
+                <span style="font-size:11.5px; color:var(--orange-deep); font-weight:700;">${snapResult.predict2h}</span>
+              </div>
+              <div style="font-size:14px; font-weight:700; margin-bottom:8px;">${snapResult.voice}</div>
+              <div style="background:var(--sage-bg); border-radius:11px; padding:9px 11px; font-size:12.5px; color:#234C3A; line-height:1.65; margin-bottom:10px;">
+                ${(snapResult.advices || []).map(a => `<div>${a}</div>`).join('')}
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:8px; border-top:1px solid var(--border); margin-bottom:10px;">
+                <span style="font-size:12px; color:var(--muted);">这次看得准吗？</span>
+                <div style="display:flex; gap:6px;">
+                  <button class="chip ${snapResult.rated === 'yes' ? 'on' : ''}" style="padding:5px 12px;" onclick="rateSnapAccuracy(true)">👍 很准</button>
+                  <button class="chip" style="padding:5px 12px; ${snapResult.rated === 'no' ? 'background:var(--blush);color:#FFF;border-color:var(--blush);' : ''}" onclick="rateSnapAccuracy(false)">😅 不太准</button>
+                </div>
+              </div>
+              <button class="btn-orange" style="background:var(--sage);" onclick="publishSnapToFeed()">✨ 发到晒毛贝 · 守护 +1</button>
+            </div>
+          ` : ''}
+        `;
+      }
+    }
+
+    function render() {
+      const s = document.getElementById('screen');
+      if (navTab === 'home') {
+        const d = DAYS[selectedDay];
+        s.innerHTML = `
+          <!-- 极简 2 行预测卡：整卡可点进「今日详细方案」 -->
+          <div class="hero-card" onclick="openSheet('dayDetail')">
+            <div class="hero-row">
+              <div>
+                <span class="hero-score">${d.score}</span>
+                <span class="hero-sub">${d.sub}</span>
+              </div>
+              <div class="day-pills">
+                ${DAYS.map((item, idx) => `<div class="day-pill ${idx === selectedDay ? 'on' : ''}" onclick="selectDay(event, ${idx})">${item.key}</div>`).join('')}
+              </div>
+            </div>
+            <div class="hero-one-line">
+              <span>${d.line}</span>
+              <span class="hero-chevron">›</span>
+            </div>
+          </div>
+
+          <!-- 无框极简三切 -->
+          <div class="tab-line">
+            <div class="tab-link ${feedMode === 'feed' ? 'on' : ''}" onclick="switchFeed('feed')">晒毛贝</div>
+            <div class="tab-link ${feedMode === 'events' ? 'on' : ''}" onclick="switchFeed('events')">活动局</div>
+            <div class="tab-link ${feedMode === 'rank' ? 'on' : ''}" onclick="switchFeed('rank')">共创</div>
+          </div>
+
+          ${feedMode === 'feed' ? `
+            <div class="masonry">
+              ${((govState.posts && govState.posts.length) ? govState.posts : POSTS).map((p, idx) => `
+                <div class="pet-post" onclick="openSheet('postDetail', ${idx})">
+                  <div class="post-media">
+                    <img src="${p.photo_url || 'assets/pet_golden.jpg'}" alt="${p.pet_name || p.name}" />
+                    <div class="post-scrim"></div>
+                    ${(p.is_vid || p.isVid) ? `<div class="play-dot">▶</div>` : ''}
+                    <div class="post-name">${p.pet_name || p.name}</div>
+                  </div>
+                  <div class="post-caption">${p.caption}</div>
+                </div>
+              `).join('')}
+            </div>
+          ` : feedMode === 'events' ? `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <span style="font-size:13.5px; color:var(--muted); font-weight:600;">📍 上海 · 同频高信任局</span>
+              <button class="chip" style="font-weight:700; color:var(--orange-deep); border-color:#E8B594;" onclick="openSheet('newEvent')">+ 发起局</button>
+            </div>
+
+            ${EVENTS.map((ev, idx) => `
+              <div class="rank-card clickable" style="padding:0; overflow:hidden;" onclick="openSheet('eventDetail', ${idx})">
+                <div style="height:112px; background:${ev.cover ? `linear-gradient(180deg, rgba(47,36,32,0.22), rgba(47,36,32,0.72)), url('${ev.cover}') center/cover` : ev.bg}; padding:10px 14px; display:flex; flex-direction:column; justify-content:space-between;">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span class="pill pill-orange">🛡️ ${ev.gate}</span>
+                    <span class="pill pill-sage">${ev.escrow}</span>
+                  </div>
+                  <div style="font-size:15.5px; font-weight:800; color:#FFF; text-shadow:0 1px 6px rgba(0,0,0,0.3);">${ev.title}</div>
+                </div>
+                <div style="padding:11px 14px;">
+                  <div style="font-size:12.5px; color:var(--muted); margin-bottom:8px;">🕒 ${ev.time} · 📍 ${ev.place} · ${ev.joined}/${ev.limit}人</div>
+                  <div style="background:var(--bg); border-radius:12px; padding:8px 10px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <div style="font-size:12.5px; color:var(--text);">
+                      <strong>✨ ${ev.matches[0].name}</strong> 等 ${ev.matches.length} 位合拍宠友
+                    </div>
+                    <button class="chip" style="padding:5px 10px; font-size:12px; font-weight:700; color:var(--orange-deep); border-color:#E8B594; white-space:nowrap;" onclick="event.stopPropagation();openSheet('icebreaker', {evIdx:${idx}, mIdx:0})">打招呼</button>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          ` : `
+            <!-- 极简共创页：顶部提案栏 + 3层清爽大卡片（投票/回访/建议收进详情） -->
+            <div style="display:flex; gap:6px; margin-bottom:12px;">
+              <input id="dirInp" class="txt-inp" value="${customDirection}" placeholder="想共创什么新品（如：猫咪硅胶玩具）..." />
+              <button class="btn-orange" style="width:auto; padding:0 14px; font-size:13px; white-space:nowrap;" onclick="refreshForecast()">${isBusy ? '...' : '提案'}</button>
+            </div>
+
+            ${state.radar.items.map((item, idx) => {
+              const pct = Math.min(100, Math.round((item.backed / item.target) * 100));
+              return `
+              <div class="rank-card clickable" style="padding:0; overflow:hidden;" onclick="openSheet('oppDetail', ${idx})">
+                <div style="height:112px; background:${item.cover ? `linear-gradient(180deg, rgba(47,36,32,0.12), rgba(47,36,32,0.68)), url('${item.cover}') center/cover` : '#F4ECE0'}; padding:10px 14px; display:flex; flex-direction:column; justify-content:space-between;">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span class="pill pill-sage">${item.stage}</span>
+                    <span class="pill pill-orange">内测半价</span>
+                  </div>
+                  <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+                    <span style="font-size:16px; font-weight:800; color:#FFF; text-shadow:0 1px 6px rgba(0,0,0,0.35);">${item.title} ›</span>
+                    <span style="font-family:Georgia,serif; font-size:21px; font-weight:800; color:var(--gold); text-shadow:0 1px 6px rgba(0,0,0,0.35);">${item.crowdPrice}</span>
+                  </div>
+                </div>
+                <div style="padding:11px 14px;">
+                  <div style="height:6px; border-radius:999px; background:#F1E7D9; overflow:hidden; margin-bottom:6px;">
+                    <div style="height:100%; width:${pct}%; background:linear-gradient(90deg,#F18B50,#E87A3E); border-radius:999px;"></div>
+                  </div>
+                  <div style="display:flex; justify-content:space-between; font-size:12.5px; color:var(--muted);">
+                    <span>${item.backed}/${item.target} 位创始宠友</span>
+                    <span style="color:var(--sage); font-weight:600;">美亚 ${item.amazonPrice} · 采纳 ${item.adoptedCount} 条</span>
+                  </div>
+                </div>
+              </div>`;
+            }).join('')}
+          `}
+        `;
+      } else {
+        const helpedCount = 312 + datasetTotal * 14;
+        s.innerHTML = `
+          <!-- 极简高荣誉感：毛贝创始守护者护照 -->
+          <div class="hero-card" style="padding:18px;" onclick="openSheet('poster')">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px;">
+              <div>
+                <div style="font-size:12px; color:var(--gold); font-weight:700; letter-spacing:0.04em;">🎖️ 第 0128 位城市守护者</div>
+                <div style="font-size:20px; font-weight:800; margin-top:3px;">${govState.me.name} · ${petProfile.name}</div>
+              </div>
+              <span style="font-size:12px; padding:4px 10px; border-radius:999px; background:rgba(242,201,138,0.18); color:var(--gold); font-weight:700;">超越 94%</span>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:12px 0; border-top:1px solid rgba(255,255,255,0.12); border-bottom:1px solid rgba(255,255,255,0.12); margin-bottom:12px; text-align:center;">
+              <div><div style="font-family:Georgia,serif; font-size:22px; font-weight:800; color:var(--gold);">${helpedCount}</div><div style="font-size:11.5px; color:rgba(255,249,240,0.72);">守护宠友(人)</div></div>
+              <div><div style="font-family:Georgia,serif; font-size:22px; font-weight:800; color:#FFF;">3</div><div style="font-size:11.5px; color:rgba(255,249,240,0.72);">共创出海品</div></div>
+              <div><div style="font-family:Georgia,serif; font-size:22px; font-weight:800; color:#A8E0C5;">${govState.me.reputation}</div><div style="font-size:11.5px; color:rgba(255,249,240,0.72);">公信信誉分</div></div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span style="font-size:12.5px; color:rgba(255,249,240,0.85);">你随手一拍，守护整座城的毛孩子</span>
+              <button class="chip" style="padding:5px 12px; background:var(--orange); color:#FFF; border-color:var(--orange); font-weight:700; white-space:nowrap;" onclick="event.stopPropagation();openSheet('poster')">晒护照</button>
+            </div>
+          </div>
+
+          <!-- 极简 4 行入口（告别后台堆卡感，零重复） -->
+          <div class="rank-card" style="padding:4px 16px;">
+            <div onclick="openSheet('care')" style="display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid var(--border); cursor:pointer;">
+              <span style="font-size:14.5px; font-weight:700;">🐶 宠物档案与护理提醒</span>
+              <span style="font-size:13px; color:var(--orange); font-weight:600;">6天后驱虫 ›</span>
+            </div>
+            <div onclick="openSheet('prefsSheet')" style="display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid var(--border); cursor:pointer;">
+              <span style="font-size:14.5px; font-weight:700;">🎯 我的选品偏好</span>
+              <span style="font-size:13px; color:var(--muted);">${state.memoryRules.length} 条 ›</span>
+            </div>
+            <div onclick="openSheet('govSheet')" style="display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid var(--border); cursor:pointer;">
+              <span style="font-size:14.5px; font-weight:700;">⚖️ 三方身份与公信流水</span>
+              <span style="font-size:13px; color:var(--sage); font-weight:600;">信誉 ${govState.me.reputation} ›</span>
+            </div>
+            <div onclick="openSheet('datasetSheet')" style="display:flex; justify-content:space-between; align-items:center; padding:14px 0; cursor:pointer;">
+              <span style="font-size:14.5px; font-weight:700;">📦 实证训练集导出</span>
+              <span style="font-size:13px; color:var(--muted);">已沉淀 ${datasetTotal} 条 ›</span>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    fetchDatasetStats();
+    render();
+  </script>
+</body>
+</html>
