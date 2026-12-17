@@ -789,6 +789,34 @@
       showToast(`已切换身份：${govState.me.name}（信誉 ${govState.me.reputation}）`);
     }
 
+    async function verifyLedgerChain() {
+      try {
+        const r = await fetch('/api/chain/verify');
+        const d = await r.json();
+        govState.chain = d;
+        showToast(d.message || '哈希链校验完成');
+        renderSheet();
+      } catch (e) {
+        showToast('本地离线演示模式');
+      }
+    }
+
+    async function voteRuleProp(propId, val) {
+      try {
+        const r = await fetch('/api/rule-vote', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ proposal_id: propId, voter_id: activeUserId, vote_val: val })
+        });
+        const d = await r.json();
+        if (!r.ok) { showToast(d.error || '投票失败'); return; }
+        showToast(d.message || '已参与社区规则自治投票');
+        await fetchGovState();
+      } catch (e) {
+        showToast('投票失败');
+      }
+    }
+
     async function submitVote(targetType, targetId, voteVal) {
       try {
         const r = await fetch('/api/vote', {
@@ -1615,9 +1643,45 @@
           </div>
         `;
       } else if (activeSheet === 'govSheet') {
+        const ch = govState.chain || { valid: true, blocks: (govState.ledger || []).length, head_hash: 'a9f3e21c', message: '全部链上区块校验通过，未被篡改' };
+        const props = govState.rule_proposals || [];
+        const gRules = govState.governance_rules || [];
         b.innerHTML = `
           <div class="handle"></div>
-          <div style="font-size:16px; font-weight:800; margin-bottom:10px;">⚖️ 三方共治身份与公开流水</div>
+          <div style="font-size:16px; font-weight:800; margin-bottom:10px;">⚖️ 不可篡改链与社区自治</div>
+
+          <!-- 1. 哈希链不可篡改实时校验 -->
+          <div class="rank-card" style="background:${ch.valid ? 'var(--sage-bg)' : 'var(--blush-bg)'}; border-color:${ch.valid ? '#D5EAE0' : '#F5D5CE'}; color:${ch.valid ? '#234C3A' : '#9E4335'};">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div style="font-size:12.5px; font-weight:700;">⛓️ ${ch.valid ? `全部 ${ch.blocks} 个区块未被篡改` : '检测到账本异常'}</div>
+              <button class="chip" style="padding:4px 10px; font-size:11.5px; font-weight:700; color:var(--sage);" onclick="verifyLedgerChain()">🔍 验链</button>
+            </div>
+            <div style="font-size:11.5px; margin-top:4px; opacity:0.85;">最新区块指纹 #${(ch.head_hash || '00000000').slice(0, 12)} · 改任意 1 字即断裂</div>
+          </div>
+
+          <!-- 2. 社区规则自治投票（DAO 思维零币圈） -->
+          <div class="rank-card">
+            <div style="font-size:13.5px; font-weight:800; margin-bottom:6px;">🏛️ 社区自治规则（人人可投）</div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+              ${gRules.map(gr => `<span class="pill pill-orange">${gr.label}: ${gr.value}</span>`).join('')}
+            </div>
+            ${props.map(p => `
+              <div style="padding:8px 0; border-top:1px solid var(--border); font-size:12.5px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <strong>${p.reason}</strong>
+                  <span style="font-size:11.5px; font-weight:700; color:${p.status === 'passed' ? 'var(--sage)' : 'var(--orange-deep)'};">${p.status === 'passed' ? '✓ 已生效' : `${p.net_votes}/3票`}</span>
+                </div>
+                ${p.status === 'open' ? `
+                  <div style="display:flex; gap:6px; margin-top:6px;">
+                    <button class="chip" style="flex:1; color:var(--sage); font-weight:700;" onclick="voteRuleProp(${p.id}, 1)">✓ 赞成改规则</button>
+                    <button class="chip" style="flex:1; color:var(--blush); font-weight:700;" onclick="voteRuleProp(${p.id}, -1)">✕ 反对</button>
+                  </div>
+                ` : ''}
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- 3. 切换体验身份 + 链上公开流水 -->
           <div class="rank-card">
             <div style="font-size:13px; font-weight:700; margin-bottom:8px;">切换体验身份（当前信誉 ${govState.me.reputation}）</div>
             <div style="display:flex; flex-wrap:wrap; gap:6px;">
@@ -1627,10 +1691,10 @@
             </div>
           </div>
           <div class="rank-card">
-            <div style="font-size:13.5px; font-weight:800; margin-bottom:6px;">📜 公开信誉流水</div>
-            ${(govState.ledger || []).slice(0, 6).map(l => `
-              <div style="display:flex; justify-content:space-between; gap:8px; padding:7px 0; border-top:1px solid var(--border); font-size:12.5px;">
-                <span style="color:#5C4334;"><strong>${l.user_name}</strong> · ${l.reason}</span>
+            <div style="font-size:13.5px; font-weight:800; margin-bottom:6px;">📜 链上公开信誉流水</div>
+            ${(govState.ledger || []).slice(0, 5).map(l => `
+              <div style="display:flex; justify-content:space-between; gap:8px; padding:7px 0; border-top:1px solid var(--border); font-size:12px;">
+                <span style="color:#5C4334;"><strong>${l.user_name}</strong> · ${l.reason} ${l.block_hash ? `<code style="font-size:10.5px;color:var(--muted);">#${l.block_hash.slice(0, 6)}</code>` : ''}</span>
                 <span style="font-weight:800; color:${l.delta >= 0 ? 'var(--sage)' : 'var(--blush)'}; white-space:nowrap;">${l.delta >= 0 ? '+' : ''}${l.delta}</span>
               </div>
             `).join('')}

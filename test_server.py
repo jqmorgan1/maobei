@@ -77,7 +77,26 @@ def run_tests():
         assert any(r["task"] == "day7_physical_survival" and r["trust_weight"] == 0.95 for r in lines)
         assert any(r["task"] == "anti_fraud_report" and r["trust_weight"] == 0.0 for r in lines)
 
-        print("ALL 8 TESTS PASSED! (MaoBei 3-party governance, 5-layer anti-fraud, trust-weighted JSONL)")
+        # 9. Community autonomous rule proposal voting updates live governance_rules
+        res_prop = server.vote_rule_proposal(1, "u_me", 1)
+        assert res_prop["status"] == "passed"
+        conn = server.get_conn()
+        assert server._get_rule(conn, "fraud_penalty", 30) == 40, "Passed proposal should update live fraud_penalty to 40"
+        conn.close()
+
+        # 10. Cryptographic SHA-256 hash chain verification & real tamper detection
+        ok_chain = server.verify_hash_chain()
+        assert ok_chain["valid"] is True and ok_chain["blocks"] >= 5
+
+        # Simulate a rogue admin secretly editing 1 character in rep_ledger in SQLite
+        conn = server.get_conn()
+        conn.execute("UPDATE rep_ledger SET delta = 999 WHERE id = 1")
+        conn.commit()
+        conn.close()
+        tampered = server.verify_hash_chain()
+        assert tampered["valid"] is False and tampered["broken_block_id"] == 1
+
+        print("ALL 10 TESTS PASSED! (MaoBei SHA-256 tamper-proof chain, DAO rule voting, 5-layer anti-fraud, trust-weighted JSONL)")
 
 
 if __name__ == "__main__":

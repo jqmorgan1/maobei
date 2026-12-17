@@ -153,10 +153,46 @@ def init_storage():
             user_name TEXT NOT NULL,
             delta INTEGER NOT NULL,
             balance INTEGER NOT NULL,
-            reason TEXT NOT NULL
+            reason TEXT NOT NULL,
+            prev_hash TEXT NOT NULL DEFAULT '0000000000000000',
+            block_hash TEXT NOT NULL DEFAULT ''
         )
         """
     )
+
+    cur.execute(
+        """
+        CREATE TABLE IF NOT EXISTS governance_rules (
+            key TEXT PRIMARY KEY,
+            label TEXT NOT NULL,
+            value INTEGER NOT NULL,
+            updated_at TEXT NOT NULL
+        )
+        """
+    )
+
+    cur.execute(
+        """
+        CREATE TABLE IF NOT EXISTS rule_proposals (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            created_at TEXT NOT NULL,
+            author_id TEXT NOT NULL,
+            author_name TEXT NOT NULL,
+            rule_key TEXT NOT NULL,
+            proposed_value INTEGER NOT NULL,
+            reason TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'open',
+            net_votes INTEGER NOT NULL DEFAULT 0
+        )
+        """
+    )
+
+    # Safe migrations for hash-chain columns on existing rep_ledger
+    ledger_cols = [r[1] for r in cur.execute("PRAGMA table_info(rep_ledger)").fetchall()]
+    if "prev_hash" not in ledger_cols:
+        cur.execute("ALTER TABLE rep_ledger ADD COLUMN prev_hash TEXT NOT NULL DEFAULT '0000000000000000'")
+    if "block_hash" not in ledger_cols:
+        cur.execute("ALTER TABLE rep_ledger ADD COLUMN block_hash TEXT NOT NULL DEFAULT ''")
 
     # Seed realistic three-party users (owner, mod, venue, factory)
     if cur.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0:
@@ -232,8 +268,83 @@ def init_storage():
             seed_posts,
         )
 
+    # Seed community-governed rules & an open proposal if empty
+    if cur.execute("SELECT COUNT(*) FROM governance_rules").fetchone()[0] == 0:
+        now = datetime.now().isoformat(timespec="seconds")
+        cur.executemany(
+            "INSERT INTO governance_rules (key, label, value, updated_at) VALUES (?, ?, ?, ?)",
+            [
+                ("verify_threshold", "核验生效净票门槛", 3, now),
+                ("fraud_penalty", "确认造假扣除信誉", 30, now),
+                ("mod_threshold", "晋升仲裁官信誉线", 200, now),
+            ],
+        )
+
+    if cur.execute("SELECT COUNT(*) FROM rule_proposals").fetchone()[0] == 0:
+        now = datetime.now().isoformat(timespec="seconds")
+        cur.execute(
+            """
+            INSERT INTO rule_proposals
+            (created_at, author_id, author_name, rule_key, proposed_value, reason, status, net_votes)
+            VALUES (?, ?, ?, ?, ?, ?, 'open', 2)
+            """,
+            (now, "u_mod", "前滩仲裁官·林溪", "fraud_penalty", 40, "把造假重罚从 -30 提高到 -40，彻底吓退刷评党"),
+        )
+
+    # Backfill hash chain for any legacy rows lacking block_hash
+    _seal_unhashed_ledger_rows(conn)
+
     conn.commit()
     conn.close()
+
+
+def _compute_block_hash(prev_hash: str, created_at: str, user_id: str, delta: int, balance: int, reason: str) -> str:
+    raw = f"{prev_hash}|{created_at}|{user_id}|{delta}|{balance}|{reason}"
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
+
+
+def _seal_unhashed_ledger_rows(conn):
+    rows = conn.execute("SELECT * FROM rep_ledger ORDER BY id ASC").fetchall()
+    prev = "0000000000000000"
+    for r in rows:
+        expected = _compute_block_hash(prev, r["created_at"], r["user_id"], r["delta"], r["balance"], r["reason"])
+        if not r["block_hash"]:
+            conn.execute(
+                "UPDATE rep_ledger SET prev_hash = ?, block_hash = ? WHERE id = ?",
+                (prev, expected, r["id"]),
+            )
+            prev = expected
+        else:
+            prev = r["block_hash"]
+
+
+def verify_hash_chain() -> dict:
+    """Cryptographically verify every block in rep_ledger from genesis to head."""
+    conn = get_conn()
+    rows = conn.execute("SELECT * FROM rep_ledger ORDER BY id ASC").fetchall()
+    conn.close()
+    prev = "0000000000000000"
+    for r in rows:
+        expected = _compute_block_hash(prev, r["created_at"], r["user_id"], r["delta"], r["balance"], r["reason"])
+        if r["prev_hash"] != prev or r["block_hash"] != expected:
+            return {
+                "valid": False,
+                "blocks": len(rows),
+                "broken_block_id": r["id"],
+                "message": f"⚠️ 检测到区块 #{r['id']} 哈希断裂，账本已被篡改！",
+            }
+        prev = r["block_hash"]
+    return {
+        "valid": True,
+        "blocks": len(rows),
+        "head_hash": prev,
+        "message": f"✓ 全部 {len(rows)} 个链上区块校验通过，未被篡改 (#{prev[:8]})",
+    }
+
+
+def _get_rule(conn, key: str, default: int) -> int:
+    row = conn.execute("SELECT value FROM governance_rules WHERE key = ?", (key,)).fetchone()
+    return int(row["value"]) if row else default
 
 
 def append_training_jsonl(event_type: str, pet_profile: dict, payload: dict, trust_weight: float = 0.6):
@@ -271,10 +382,71 @@ def _add_rep(conn, user_id: str, delta: int, reason: str):
     new_rep = max(0, row["reputation"] + delta)
     conn.execute("UPDATE users SET reputation = ? WHERE id = ?", (new_rep, user_id))
     ts = datetime.now().isoformat(timespec="seconds")
+    last = conn.execute("SELECT block_hash FROM rep_ledger ORDER BY id DESC LIMIT 1").fetchone()
+    prev_hash = last["block_hash"] if (last and last["block_hash"]) else "0000000000000000"
+    block_hash = _compute_block_hash(prev_hash, ts, user_id, delta, new_rep, reason)
     conn.execute(
-        "INSERT INTO rep_ledger (created_at, user_id, user_name, delta, balance, reason) VALUES (?, ?, ?, ?, ?, ?)",
-        (ts, user_id, row["name"], delta, new_rep, reason),
+        """
+        INSERT INTO rep_ledger
+        (created_at, user_id, user_name, delta, balance, reason, prev_hash, block_hash)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (ts, user_id, row["name"], delta, new_rep, reason, prev_hash, block_hash),
     )
+
+
+def vote_rule_proposal(proposal_id: int, voter_id: str, vote_val: int) -> dict:
+    """Community autonomous governance: pass rule changes via weighted reputation voting."""
+    conn = get_conn()
+    voter = conn.execute("SELECT * FROM users WHERE id = ?", (voter_id,)).fetchone()
+    if not voter or voter["reputation"] < 50:
+        conn.close()
+        raise ValueError("信誉不足 50 暂不可参与规则自治投票")
+    prop = conn.execute("SELECT * FROM rule_proposals WHERE id = ?", (proposal_id,)).fetchone()
+    if not prop or prop["status"] != "open":
+        conn.close()
+        raise ValueError("该提案已结案或不存在")
+    if prop["author_id"] == voter_id:
+        conn.close()
+        raise ValueError("不能给自己的提案投票")
+
+    mod_line = _get_rule(conn, "mod_threshold", 200)
+    weight = 2 if voter["reputation"] >= mod_line else 1
+    ts = datetime.now().isoformat(timespec="seconds")
+    try:
+        conn.execute(
+            "INSERT INTO votes (target_type, target_id, voter_id, vote_val, weight, created_at) VALUES ('rule', ?, ?, ?, ?, ?)",
+            (proposal_id, voter_id, vote_val, weight, ts),
+        )
+    except sqlite3.IntegrityError:
+        conn.close()
+        raise ValueError("你已经对该规则提案投过票了")
+
+    new_net = prop["net_votes"] + (vote_val * weight)
+    threshold = _get_rule(conn, "verify_threshold", 3)
+    new_status = "open"
+    msg = f"已投票（当前净票 {new_net}/{threshold}）"
+
+    if new_net >= threshold:
+        new_status = "passed"
+        conn.execute(
+            "UPDATE governance_rules SET value = ?, updated_at = ? WHERE key = ?",
+            (prop["proposed_value"], ts, prop["rule_key"]),
+        )
+        _add_rep(conn, voter_id, 2, f"参与社区自治规则通过并上链 (#P{proposal_id})")
+        msg = f"🎉 社区规则提案通过并自动生效！已写入不可篡改链"
+    elif new_net <= -threshold:
+        new_status = "rejected"
+        msg = "提案未获社区多数同意，已驳回"
+
+    conn.execute(
+        "UPDATE rule_proposals SET net_votes = ?, status = ? WHERE id = ?",
+        (new_net, new_status, proposal_id),
+    )
+    conn.commit()
+    conn.close()
+    record_event("community_rule_vote", {"voter": voter["name"]}, {"proposal_id": proposal_id, "status": new_status, "new_net": new_net}, trust_weight=1.0)
+    return {"ok": True, "status": new_status, "new_net": new_net, "message": msg}
 
 
 def _verify_and_register_evidence(conn, author_id: str, target_type: str, evidence_b64: str) -> tuple:
@@ -435,6 +607,9 @@ def get_full_state(active_user_id: str = "u_me") -> dict:
     alerts = [dict(r) for r in conn.execute("SELECT * FROM safety_alerts ORDER BY id DESC LIMIT 15").fetchall()]
     tests = [dict(r) for r in conn.execute("SELECT * FROM product_tests ORDER BY id DESC LIMIT 15").fetchall()]
     ledger = [dict(r) for r in conn.execute("SELECT * FROM rep_ledger ORDER BY id DESC LIMIT 15").fetchall()]
+    rules = [dict(r) for r in conn.execute("SELECT * FROM governance_rules ORDER BY key ASC").fetchall()]
+    proposals = [dict(r) for r in conn.execute("SELECT * FROM rule_proposals ORDER BY id DESC LIMIT 10").fetchall()]
+    chain_check = verify_hash_chain()
     posts_rows = conn.execute("SELECT * FROM pet_posts ORDER BY id DESC LIMIT 20").fetchall()
     posts = []
     for p in posts_rows:
@@ -461,6 +636,9 @@ def get_full_state(active_user_id: str = "u_me") -> dict:
         "posts": posts,
         "verified_product_counts": verified_counts,
         "ledger": ledger,
+        "governance_rules": rules,
+        "rule_proposals": proposals,
+        "chain": chain_check,
         "dataset_total": total_events + len(alerts) + len(tests),
     }
 
@@ -493,6 +671,10 @@ class MaoBeiHandler(SimpleHTTPRequestHandler):
         if parsed.path == "/api/state":
             uid = qs.get("user_id", ["u_me"])[0]
             self._send_json(get_full_state(uid))
+            return
+
+        if parsed.path == "/api/chain/verify":
+            self._send_json(verify_hash_chain())
             return
 
         if parsed.path == "/api/dataset/stats":
@@ -586,6 +768,18 @@ class MaoBeiHandler(SimpleHTTPRequestHandler):
                 trust_weight=tw,
             )
             self._send_json({"ok": True, "total": total})
+            return
+
+        if parsed.path == "/api/rule-vote":
+            try:
+                res = vote_rule_proposal(
+                    proposal_id=int(body.get("proposal_id", 0)),
+                    voter_id=str(body.get("voter_id", "u_me")),
+                    vote_val=int(body.get("vote_val", 1)),
+                )
+                self._send_json(res)
+            except ValueError as e:
+                self._send_json({"error": str(e)}, status=400)
             return
 
         if parsed.path == "/api/vote":
