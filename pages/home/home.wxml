@@ -29,7 +29,7 @@
   <view class="tab-line">
     <view class="tab-link {{feedMode === 'feed' ? 'on' : ''}}" data-m="feed" bindtap="onSwitchFeed">晒毛贝</view>
     <view class="tab-link {{feedMode === 'events' ? 'on' : ''}}" data-m="events" bindtap="onSwitchFeed">活动局</view>
-    <view class="tab-link {{feedMode === 'rank' ? 'on' : ''}}" data-m="rank" bindtap="onSwitchFeed">共创</view>
+    <view class="tab-link {{feedMode === 'rank' ? 'on' : ''}}" data-m="rank" bindtap="onSwitchFeed">好物</view>
   </view>
 
   <!-- 1. 晒毛贝双列瀑布流（真实杂志级萌宠摄影） -->
