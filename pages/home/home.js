@@ -31,8 +31,8 @@ Page({
       { id: 1, bg: 'linear-gradient(135deg,#FCE7E2,#ECA596)', title: '徐汇滨江 · 周日宠物咖啡局', time: '本周日 14:00', place: '徐汇滨江江景露台', gate: '信誉≥92 · 免疫验真', escrow: '¥29 到场秒退', joined: 12, limit: 16, matches: [{ name: '安安', icebreaker: '年糕颜值太高啦！周日江景咖啡桌刚好一桌，顺便请教怎么拍猫不糊～' }] }
     ],
     coCreations: [
-      { title: '食品硅胶冻干舔食套装', stage: '共创中 · 即将出海美亚', amazonPrice: '¥209', crowdPrice: '¥89', backed: 386, target: 500, pct: 77, adoptedCount: 3, votedColor: 0, colors: [{ name: '奶油杏', hex: '#E8A57B', pct: 62 }, { name: '鼠尾草绿', hex: '#7FA994', pct: 38 }], advice: '母婴牙胶级铂金硅胶 + 自制酸奶冰格，洗碗机可洗无异味。', note: '' },
-      { title: '可机洗狗狗嗅闻布书', stage: '配色定型 · 准备排产', amazonPrice: '¥180', crowdPrice: '¥79', backed: 264, target: 300, pct: 88, adoptedCount: 2, votedColor: 0, colors: [{ name: '燕麦米', hex: '#DFD2BC', pct: 58 }, { name: '焦糖棕', hex: '#B97852', pct: 42 }], advice: '欧美婴儿布书响纸工艺，双线耐撕咬，整件丢洗衣机。', note: '' }
+      { title: '防卡死冻干舔食球（对标 WOOF Pupsicle）', stage: '美亚 $20–$42 · 痛点改良', amazonPrice: '¥299', crowdPrice: '¥89', backed: 386, target: 500, pct: 77, adoptedCount: 3, votedColor: 0, colors: [{ name: '奶油杏', hex: '#E8A57B', pct: 62 }, { name: '鼠尾草绿', hex: '#7FA994', pct: 38 }], advice: '宽槽防冻卡扣告别拧不开 + 标配 DIY 硅胶冰格。', note: '' },
+      { title: '无响哨耐咬藏食布书（对标 Outward Hound）', stage: '美亚 $15–$25 · 痛点改良', amazonPrice: '¥179', crowdPrice: '¥79', backed: 264, target: 300, pct: 88, adoptedCount: 2, votedColor: 0, colors: [{ name: '燕麦米', hex: '#DFD2BC', pct: 58 }, { name: '焦糖棕', hex: '#B97852', pct: 42 }], advice: '去掉易误吞小响哨改用母婴响纸 + 多层深口袋耐玩 15 分钟。', note: '' }
     ]
   },
 
